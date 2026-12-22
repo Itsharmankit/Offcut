@@ -16,6 +16,7 @@ import { initPicker } from './picker.js';
 import { showPhotos } from './photos.js';
 import { createToss } from './toss.js';
 import { createTag } from './tag.js';
+import { dealPapers, decodeTitle, leanRows, makeProducts, morphScraps, registerInk, setType, unfoldWords } from './effects.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -82,7 +83,7 @@ mm.add({
   const removeTag = conditions.mouse ? createTag(signal) : null;
 
   // Small animations play once when their element arrives (.live), and again when the mouse enters it
-  const lively = gsap.utils.toArray('.card, .tile, .step');
+  const lively = gsap.utils.toArray('.tile, .step');
   lively.forEach((el) => el.addEventListener('pointerenter', () => {
     el.getAnimations({ subtree: true }).forEach((animation) => animation instanceof CSSAnimation && animation.playState === 'finished' && animation.play());
   }, { signal }));
@@ -134,11 +135,7 @@ mm.add({
     });
   });
 
-  // Statement: see-through scraps roll in from below and pile up as the words light
-  gsap.from('.scraps i', {
-    yPercent: 240, rotation: (i) => (i % 2 ? 180 : -180), stagger: 0.12, ease: 'power2.out',
-    scrollTrigger: { trigger: '.statement', start: 'top top', end: 'bottom bottom', scrub: 0.5 },
-  });
+  morphScraps(document.querySelector('.statement'));
 
   // Cards: each one tilts back while the next slides over it
   const cards = gsap.utils.toArray('.card');
@@ -149,14 +146,7 @@ mm.add({
     });
   });
 
-  // Card shapes: spin in small, and only grow to full size once they stand straight
-  cards.forEach((card) => {
-    const shapes = card.querySelectorAll('.art i');
-    gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 85%', end: 'top 35%', scrub: 0.5 } })
-      .fromTo(shapes, { scale: 0.2, rotation: (i) => (i % 2 ? 180 : -180) }, { scale: 0.68, rotation: 0, stagger: 0.1, ease: 'power2.out' })
-      .to(shapes, { scale: 1, stagger: 0.1, ease: 'power2.out' }, 0.5);
-    arrive(card, 'top 30%'); // then they turn in quarters, see the CSS
-  });
+  const removeRoller = makeProducts(cards, signal);
 
   // Card details: the list draws itself line by line
   cards.forEach((card) => {
@@ -174,7 +164,9 @@ mm.add({
     });
   });
 
-  // Headings: lines rise out of a mask
+  leanRows(gsap.utils.toArray('.row'), lenis);
+
+  // "Peel off the top one": lines rise out of a mask
   gsap.utils.toArray('.rise').forEach((heading) => {
     SplitText.create(heading, {
       type: 'lines', mask: 'lines', autoSplit: true,
@@ -188,16 +180,10 @@ mm.add({
   // Recent prints: the row slides sideways
   const removeSlide = slideGallery(document.querySelector('.prints'), lenis, signal);
 
-  // Paper tiles: swing up into place, then lean towards the mouse
-  gsap.set('.tile', { rotationX: -65, z: -400, opacity: 0, transformOrigin: '50% 100%' });
-  ScrollTrigger.batch('.tile', {
-    start: 'top 95%', once: true,
-    onEnter: (batch) => gsap.to(batch, { rotationX: 0, z: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.08, onComplete: () => batch.forEach(tilt) }),
-  });
-  gsap.utils.toArray('.tile').forEach((tile) => arrive(tile, 'top 70%'));
+  // Paper tiles: dealt from a pile, then they lean towards the mouse
+  dealPapers(document.querySelector('.tiles'), gsap.utils.toArray('.tile'), (tile) => { tile.classList.add('live'); tilt(tile); });
   function tilt(tile) {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches || signal.aborted) return;
-    gsap.set(tile, { transformOrigin: '50% 50%' });
     const turnX = gsap.quickTo(tile, 'rotationX', { duration: 0.5, ease: 'power3.out' });
     const turnY = gsap.quickTo(tile, 'rotationY', { duration: 0.5, ease: 'power3.out' });
     tile.addEventListener('pointermove', (e) => {
@@ -208,19 +194,22 @@ mm.add({
     tile.addEventListener('pointerleave', () => { turnX(0); turnY(0); }, { signal });
   }
 
-  // Paper, process and closing headings: letters pop up one by one, then a wave of ink runs through them with the scroll
-  gsap.utils.toArray('.stock h2, .process h2, .cta h2').forEach((title) => {
-    const { chars } = SplitText.create(title, { type: 'words, chars' });
-    gsap.from(chars, {
-      yPercent: 70, rotation: (i) => (i % 2 ? 25 : -25), scale: 0, duration: 0.7, stagger: 0.03, ease: 'back.out(2)',
-      scrollTrigger: { trigger: title, start: 'top 85%', once: true },
-    });
-    gsap.to(chars, {
-      keyframes: [{ y: '-0.14em', color: (i) => COLORS[i % COLORS.length] }, { y: 0, color: '#1b1230' }], stagger: 0.12, ease: 'none',
-      scrollTrigger: conditions.wheel && title.closest('.process') // there the heading stays put while the wheel turns
-        ? { trigger: '.process', start: 'top top', end: 'bottom bottom', scrub: 0.5 }
-        : { trigger: title, start: 'top 65%', end: 'top 20%', scrub: 0.5 }, // the Paper link stops at 16%, so be done by then
-    });
+  // Headings: each has its own way in, see effects.js
+  const removeInk = registerInk(document.querySelector('.prints h2'));
+  unfoldWords(document.querySelector('.stock h2'));
+  const removeDecode = decodeTitle(document.querySelector('.process h2'));
+  setType(document.querySelector('.picker h2'));
+
+  // Closing heading: letters pop up one by one, then a wave of ink runs through them with the scroll
+  const closing = document.querySelector('.cta h2');
+  const { chars } = SplitText.create(closing, { type: 'words, chars' });
+  gsap.from(chars, {
+    yPercent: 70, rotation: (i) => (i % 2 ? 25 : -25), scale: 0, duration: 0.7, stagger: 0.03, ease: 'back.out(2)',
+    scrollTrigger: { trigger: closing, start: 'top 85%', once: true },
+  });
+  gsap.to(chars, {
+    keyframes: [{ y: '-0.14em', color: (i) => COLORS[i % COLORS.length] }, { y: 0, color: '#1b1230' }], stagger: 0.12, ease: 'none',
+    scrollTrigger: { trigger: closing, start: 'top 65%', end: 'top 20%', scrub: 0.5 },
   });
 
   // Process: steps sit on the rim of a big wheel that turns with the scroll
@@ -269,6 +258,9 @@ mm.add({
     removeScrollbar?.();
     removeTag?.();
     removeSlide();
+    removeRoller();
+    removeInk();
+    removeDecode();
     resetToss();
     lively.forEach((el) => { el.classList.remove('live'); el.style.opacity = ''; });
     root.classList.remove('motion', 'wheel-on');

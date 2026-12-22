@@ -7,29 +7,33 @@ A scroll-driven website for a made-up poster print studio. Paper shapes tumble t
 ## What is on the page
 
 - **Hero:** paper shapes turn in 3D as you scroll and never touch each other
-- **Service cards** that stack while you scroll, with shapes that turn in exact quarters
-- **Wall of prints:** a row of posters that slides sideways; click one for its size, paper and run
-- **Six papers,** each with its own small animation
+- **Service cards** that stack while you scroll: an ink roller prints the poster, the zine opens and the box folds shut
+- **Recent prints:** a row of posters that slides sideways; click one for its size, paper and run
+- **Six papers,** dealt from a pile, each with its own animation
 - **Posters that peel,** drawn with a WebGL paper curl
 - **Process wheel** that turns from step to step
-- **Build your print:** pick size, paper and copies, and get an email with the order filled in
-- **Throwable shapes** with their own small physics
+- **Build your print:** pick size, paper and copies, and your mail app opens with the order already written
+- **Throwable shapes** that fall, bump into each other and settle
 - **Pixel video footer** with a clock
 
-It works on phones and by keyboard, and has a still version for visitors who ask for reduced motion.
+The layout adapts to phones, where the process wheel and the paper pile are simpler. Everything except throwing the shapes works by keyboard. Visitors who ask for reduced motion get a calm version without the scroll animations.
 
 ## Built with
 
-[Vite](https://vite.dev), [GSAP](https://gsap.com) (ScrollTrigger, SplitText), [Lenis](https://lenis.dev) and [OGL](https://github.com/oframe/ogl). Plain JavaScript and CSS, no framework. The posters are drawn in code on a canvas.
+[Vite](https://vite.dev), [GSAP](https://gsap.com) (ScrollTrigger, SplitText, MorphSVG, ScrambleText), [Lenis](https://lenis.dev) and [OGL](https://github.com/oframe/ogl). Plain JavaScript and CSS, no framework. The posters are drawn in code on a canvas. The font is Bricolage Grotesque.
 
 ## Run it
+
+You need [Node.js](https://nodejs.org) 20.19 or later in version 20, or 22.12 and up.
 
 ```bash
 npm install
 npm run dev
 ```
 
-`npm test` checks that the shapes never overlap and that the order email is correct. `npm run build` makes the final site in `dist`.
+Then open the address it prints.
+
+`npm test` checks that the hero shapes and the thrown shapes never overlap and that the order email is correct. `npm run build` makes the final site in `dist`.
 
 To add your own photos to the service cards, see [src/photos](src/photos/README.md).
 
@@ -37,6 +41,6 @@ To add your own photos to the service cards, see [src/photos](src/photos/README.
 
 **[Ankit Sharma](https://github.com/Itsharmankit):** idea, design direction, choice of features, and review of every section.
 
-The code was written with [Claude Code](https://claude.com/claude-code). The scroll style is inspired by [Loopsii](https://loopsii.com); the code, posters and text are original.
+The code was written with [Claude Code](https://claude.com/claude-code). The scroll style is inspired by [Loopsii](https://loopsii.com); the code, posters, text and footer video are original.
 
 Offcut is not a real studio. The prints, names and email address are examples.
