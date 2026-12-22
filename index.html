@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offcut, a poster print studio</title>
+  <meta name="description" content="Offcut prints posters, zines and packaging in short runs.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path fill='%23ff5a36' d='M0 0h10L0 10z'/></svg>">
+  <!-- Covers the page until main.js starts the opening animation -->
+  <script>matchMedia('(prefers-reduced-motion: no-preference)').matches && document.documentElement.classList.add('loading')</script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas class="grid-canvas" aria-hidden="true"></canvas>
+  <header class="nav">
+    <a class="logo" href="#top">Offcut</a>
+    <nav aria-label="Main">
+      <a href="#services">What we print</a>
+      <a href="#paper">Paper</a>
+      <a href="#posters">Posters</a>
+      <a href="#process">Process</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1>
+        <span class="sr-only">We print your posters</span>
+        <span aria-hidden="true">We print your <span class="word"><span>posters</span></span></span>
+      </h1>
+      <div class="press" aria-hidden="true">
+        <div class="trim"><b></b><span>Trim here</span><hr><i class="mint"></i><i class="marigold"></i><i class="tomato"></i><i class="cobalt"></i><i class="ink"></i><b></b></div>
+        <div class="shapes" data-tag="Turn"></div>
+      </div>
+    </section>
+
+    <section class="statement">
+      <div class="stage">
+        <canvas class="dissolve" aria-hidden="true"></canvas>
+        <h2>Every sheet we trim leaves a scrap behind. We keep them all, and the next job starts with the pile.</h2>
+        <div class="scraps" aria-hidden="true"><i class="quarter mint"></i><i class="tri tomato"></i><i class="circ marigold"></i><i class="leaf cobalt"></i><i class="arch tomato"></i><i class="dia mint"></i></div>
+      </div>
+    </section>
+
+    <section class="stack" id="services" aria-label="What we print">
+      <article class="card tomato">
+        <h2>Posters</h2>
+        <span class="count" aria-hidden="true">1/3</span>
+        <p>From A3 up to A0, in runs of one to five hundred. Bring a finished file or a rough sketch.</p>
+        <ul class="specs"><li>A3, A2, A1 or A0</li><li>1 to 500 copies</li><li>Sent flat or rolled</li></ul>
+        <div class="art posters" aria-hidden="true"><i class="quarter marigold"></i><i class="circ ink"></i><i class="tri paper"></i><i class="arch cobalt"></i></div>
+      </article>
+      <article class="card cobalt">
+        <h2>Zines</h2>
+        <span class="count" aria-hidden="true">2/3</span>
+        <p>Folded, stapled and trimmed by hand. We can mix paper stocks inside one book.</p>
+        <ul class="specs"><li>8 to 48 pages</li><li>Two staples or a sewn spine</li><li>Up to three papers in one book</li></ul>
+        <div class="art zines" aria-hidden="true"><i class="leaf mint"></i><i class="quarter tomato"></i><i class="arch marigold"></i><i class="leaf paper"></i></div>
+      </article>
+      <article class="card marigold">
+        <h2>Packaging</h2>
+        <span class="count" aria-hidden="true">3/3</span>
+        <p>Boxes, sleeves and labels, cut to fit what goes inside. We make a blank sample first.</p>
+        <ul class="specs"><li>Cut and creased to your size</li><li>Glued, or sent flat</li><li>Blank sample before the run</li></ul>
+        <div class="art packaging" aria-hidden="true"><i class="dia ink"></i><i class="circ tomato"></i><i class="tri cobalt"></i><i class="quarter mint"></i></div>
+      </article>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="row"><span>Posters</span><i class="quarter tomato"></i><span>Zines</span><i class="dia cobalt"></i><span>Packaging</span><i class="leaf marigold"></i><span>Posters</span><i class="quarter tomato"></i><span>Zines</span><i class="dia cobalt"></i><span>Packaging</span><i class="leaf marigold"></i><span>Posters</span><i class="quarter tomato"></i><span>Zines</span><i class="dia cobalt"></i><span>Packaging</span><i class="leaf marigold"></i></div>
+      <div class="row"><span>Folded</span><i class="arch mint"></i><span>Stapled</span><i class="circ tomato"></i><span>Trimmed</span><i class="tri ink"></i><span>Folded</span><i class="arch mint"></i><span>Stapled</span><i class="circ tomato"></i><span>Trimmed</span><i class="tri ink"></i><span>Folded</span><i class="arch mint"></i><span>Stapled</span><i class="circ tomato"></i><span>Trimmed</span><i class="tri ink"></i></div>
+    </div>
+
+    <section class="prints" id="work">
+      <div class="stage">
+        <h2 class="rise">Off the press lately</h2>
+        <ul class="track"></ul>
+      </div>
+      <dialog aria-labelledby="print-name" data-lenis-prevent>
+        <div class="print-sheet">
+          <canvas></canvas>
+          <div>
+            <h3 id="print-name"></h3>
+            <dl class="facts"><div><dt>Size</dt><dd></dd></div><div><dt>Paper</dt><dd></dd></div><div><dt>Run</dt><dd></dd></div></dl>
+            <button type="button" class="close">Close</button>
+          </div>
+        </div>
+      </dialog>
+    </section>
+
+    <section class="stock" id="paper">
+      <h2>Paper on the shelf</h2>
+      <ul class="tiles">
+        <li class="tile mint newsprint"><div><h3>Newsprint</h3><span class="gsm">55 gsm</span></div><p>The paper newspapers use. Thin, a little rough, and it yellows with age.</p><dl class="facts"><div><dt>Best for</dt><dd>Handouts, zines</dd></div><div><dt>Surface</dt><dd>Rough, matte</dd></div><div><dt>Ink looks</dt><dd>Soft and muted</dd></div></dl></li>
+        <li class="tile tomato uncoated"><div><h3>Uncoated</h3><span class="gsm">140 gsm</span></div><p>Plain paper with no shine. It soaks up ink, so colour looks flat.</p><dl class="facts"><div><dt>Best for</dt><dd>Posters, letters</dd></div><div><dt>Surface</dt><dd>Smooth, matte</dd></div><div><dt>Ink looks</dt><dd>Flat, no glare</dd></div></dl></li>
+        <li class="tile marigold recycled"><div><h3>Recycled</h3><span class="gsm">170 gsm</span></div><p>Made from used paper. The flecks mean no two sheets match.</p><dl class="facts"><div><dt>Best for</dt><dd>Event posters</dd></div><div><dt>Surface</dt><dd>Flecked, matte</dd></div><div><dt>Ink looks</dt><dd>Warm and earthy</dd></div></dl></li>
+        <li class="tile cobalt coated"><div><h3>Coated</h3><span class="gsm">200 gsm</span></div><p>Sealed with a thin layer, so ink stays on top and photos stay sharp.</p><dl class="facts"><div><dt>Best for</dt><dd>Photo posters</dd></div><div><dt>Surface</dt><dd>Smooth, glossy</dd></div><div><dt>Ink looks</dt><dd>Sharp and bright</dd></div></dl></li>
+        <li class="tile white cotton"><div><h3>Cotton</h3><span class="gsm">300 gsm</span></div><p>Made from cotton, not wood. Thick, soft and slow to yellow.</p><dl class="facts"><div><dt>Best for</dt><dd>Framed prints</dd></div><div><dt>Surface</dt><dd>Soft, textured</dd></div><div><dt>Ink looks</dt><dd>Rich and deep</dd></div></dl></li>
+        <li class="tile ink black"><div><h3>Black card</h3><span class="gsm">350 gsm</span></div><p>Dyed black all the way through, so the cut edges are dark too.</p><dl class="facts"><div><dt>Best for</dt><dd>Covers, invites</dd></div><div><dt>Surface</dt><dd>Smooth, matte</dd></div><div><dt>Best ink</dt><dd>White or metallic</dd></div></dl></li>
+      </ul>
+    </section>
+
+    <section class="proof" id="posters">
+      <div class="proof-text">
+        <h2 class="rise">Peel off the top one</h2>
+        <p>Three samples from the wall. Pick one, or click the sheet to see what is underneath.</p>
+        <div class="picks" role="group" aria-label="Choose a poster">
+          <button type="button" data-poster>High tide</button>
+          <button type="button" data-poster>Night bus</button>
+          <button type="button" data-poster>Fruit market</button>
+        </div>
+        <dl class="facts"><div><dt>Size</dt><dd>A2</dd></div><div><dt>Paper</dt><dd>Uncoated, 140 gsm</dd></div><div><dt>Run</dt><dd>120 copies</dd></div></dl>
+      </div>
+      <button type="button" class="sheet" data-tag="Peel"><canvas width="1000" height="1414"></canvas></button>
+      <div class="curl-box" aria-hidden="true"><canvas class="curl"></canvas></div>
+    </section>
+
+    <section class="process" id="process">
+      <div class="stage">
+        <h2>From file to finished</h2>
+        <ol class="wheel">
+          <li class="step mint"><h3>1. Send it</h3><svg viewBox="0 0 80 80" aria-hidden="true"><path class="letter" d="M14 21h52v38H14zM23 30h34M23 38h22" fill="var(--on)" stroke="currentColor" stroke-width="3"/><path d="M4 16h72v48H4z"/><path class="fold" d="m4 16 36 27 36-27" fill="none" stroke="var(--on)" stroke-width="5"/></svg><p>Email a file, a sketch or a photo of a napkin.</p></li>
+          <li class="step marigold"><h3>2. Pick paper</h3><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 72V20h20v52z"/><path class="swatch" d="M12 66 39 21l17 10-27 45z" opacity=".75"/><path class="swatch last" d="m14 72 48-27 10 17-48 20z" opacity=".5"/></svg><p>We post you swatches so you can feel them first.</p></li>
+          <li class="step tomato"><h3>3. Check a proof</h3><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 6h56v68H12z"/><path class="tick" pathLength="1" d="m25 41 11 12 20-26" fill="none" stroke="var(--on)" stroke-width="7"/></svg><p>One printed copy, before we run the rest.</p></li>
+          <li class="step cobalt"><h3>4. Collect</h3><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 28h52v24H14z"/><ellipse cx="14" cy="40" rx="8" ry="12"/><ellipse cx="66" cy="40" rx="7" ry="11" fill="var(--on)" stroke="currentColor" stroke-width="3"/><clipPath id="mouth"><path d="M66 0h60v80H66z"/></clipPath><g clip-path="url(#mouth)"><rect class="roll" x="30" y="33" width="34" height="14" rx="4" fill="var(--on)" stroke="currentColor" stroke-width="3"/></g><path d="M24 28h4v24h-4zM50 28h4v24h-4z" fill="var(--on)"/></svg><p>Pick it up flat, or we roll it and post it.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="picker" id="build">
+      <form>
+        <h2 class="rise">Build your print</h2>
+        <fieldset><legend>Size</legend><div class="picks sizes"></div></fieldset>
+        <fieldset><legend>Paper</legend><div class="picks papers"></div></fieldset>
+        <fieldset><legend><label for="copies">Copies</label> <b class="copies"></b></legend><input type="range" id="copies" name="copies" min="1" max="500" value="100"></fieldset>
+        <p>Your order: <output></output></p>
+        <a class="button" href="mailto:hello@example.com">Email this order</a>
+      </form>
+      <div class="table" aria-hidden="true">
+        <div class="sample"></div>
+        <p><b></b> <span class="millimetres"></span></p>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Got something to print?</h2>
+      <a class="button" href="mailto:hello@example.com">Email the studio</a>
+      <div class="pile" aria-hidden="true" data-tag="Throw"></div>
+    </section>
+  </main>
+
+  <footer class="footer" data-video="/footer.mp4">
+    <canvas aria-hidden="true"></canvas>
+    <div class="panel">
+      <p class="wordmark">Offcut</p>
+      <div class="clock"></div>
+      <nav aria-label="Footer">
+        <a href="#services">What we print</a>
+        <a href="#paper">Paper</a>
+        <a href="#posters">Posters</a>
+        <a href="#process">Process</a>
+      </nav>
+      <a class="button" href="mailto:hello@example.com">hello@example.com</a>
+      <p class="note">Offcut is a made-up studio. Replace this text with your own.</p>
+    </div>
+    <button type="button" class="toggle">Pause video</button>
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
