@@ -22,7 +22,7 @@ function fit(canvas) {
   return { c, w, h };
 }
 
-// Lights up background grid cells under the mouse, and in rings from ripple()
+// Lights up background grid cells under the mouse, and in rings from every click
 export function createGrid(canvas, signal) {
   const cells = new Map(); // "col,row" in page coordinates -> brightness 0..1
   const ripples = new Set();
@@ -90,14 +90,11 @@ export function createGrid(canvas, signal) {
   }, { signal, passive: true });
   addEventListener('click', (e) => e.detail && ripple(e.clientX, e.clientY), { signal });
   signal.addEventListener('abort', () => { gsap.ticker.remove(frame); fit(canvas); });
-
-  return { ripple };
 }
 
 // Returns draw(p, up): fills the canvas with growing square cells, p = 0 empty, p = 1 solid.
 // Cells sit on the page's background grid. up = true empties the bottom rows first.
-// Elements in clipped are cut to exactly the same squares
-export function createDissolve(canvas, color, clipped = []) {
+export function createDissolve(canvas, color) {
   const size = CELL * 3;
   let last = [-1, false];
   const draw = (p, up = false, force = false) => {
@@ -107,7 +104,6 @@ export function createDissolve(canvas, color, clipped = []) {
     c.fillStyle = color;
     if (p <= 0 || p >= 1) {
       if (p >= 1) c.fillRect(0, 0, w, h);
-      for (const el of clipped) el.style.clipPath = p >= 1 ? 'none' : 'path("M0 0")';
       return;
     }
     const dpr = Math.min(devicePixelRatio, 2);
@@ -115,7 +111,6 @@ export function createDissolve(canvas, color, clipped = []) {
     const pageTop = Math.round(canvas.getBoundingClientRect().top + scrollY);
     const shift = -(pageTop % size);
     const cols = Math.ceil(w / size), rows = Math.ceil((h - shift) / size);
-    const squares = [];
     for (let row = 0; row < rows; row++) {
       // Cells on the top or bottom edge use only their visible part, so none is sliced flat
       const from = Math.max(0, row * size + shift), to = Math.min(h, (row + 1) * size + shift);
@@ -128,17 +123,11 @@ export function createDissolve(canvas, color, clipped = []) {
         const x = snap(col * size + gapX), y = snap(from + gapY);
         const right = snap((col + 1) * size - gapX), bottom = snap(to - gapY);
         c.fillRect(x, y, right - x, bottom - y);
-        squares.push([x, y, right - x, bottom - y]);
       }
-    }
-    for (const el of clipped) {
-      const left = el.offsetLeft, top = el.offsetTop;
-      const path = squares.map(([x, y, w, h]) => `M${x - left} ${y - top}h${w}v${h}h${-w}z`).join('');
-      el.style.clipPath = `path("${path || 'M0 0'}")`;
     }
   };
   const observer = new ResizeObserver(() => draw(Math.max(last[0], 0), last[1], true));
   observer.observe(canvas);
-  draw.destroy = () => { observer.disconnect(); for (const el of clipped) el.style.clipPath = ''; };
+  draw.destroy = () => observer.disconnect();
   return draw;
 }

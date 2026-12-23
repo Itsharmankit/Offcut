@@ -4,7 +4,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // Wide bar at the top, pill while scrolling, and in the footer the pill grows into the
 // panel: its logo and links fly to their places there. Returns a cleanup function
 export function createMenu(nav, footer, morphs) {
+  nav.style.transition = 'none'; // no stretching while the page loads
   nav.classList.toggle('wide', scrollY < 80);
+  nav.offsetWidth; // applies the width before the transition is back
+  nav.style.transition = '';
   ScrollTrigger.create({
     start: 80, end: 'max',
     onEnter: () => nav.classList.remove('wide'),
@@ -53,6 +56,10 @@ export function createMenu(nav, footer, morphs) {
     morph.set(rest, { y: 24, opacity: 0 }, 0).to(rest, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power2.out' }, 0.65);
   };
 
+  // The panel is invisible until the footer is there, so tabbing into it brings the footer up
+  const reveal = () => { if (!panel.classList.contains('open')) footer.scrollIntoView({ block: 'end' }); };
+  panel.addEventListener('focusin', reveal);
+
   ScrollTrigger.create({
     trigger: footer, start: 'top 45%', end: 'bottom bottom',
     onEnter: () => {
@@ -66,5 +73,5 @@ export function createMenu(nav, footer, morphs) {
       if (self.progress > 0) { build(); morph.progress(1); }
     },
   });
-  return () => { close(); nav.classList.remove('wide'); root.classList.remove('morphs'); };
+  return () => { panel.removeEventListener('focusin', reveal); close(); nav.classList.remove('wide'); root.classList.remove('morphs'); };
 }

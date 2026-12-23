@@ -15,7 +15,10 @@ export function initGallery(section) {
     if (!entry.isIntersecting) return;
     observer.disconnect();
     await loadFont();
-    track.querySelectorAll('.print').forEach((print) => drawPoster(print.querySelector('canvas'), posters[print.dataset.poster]));
+    for (const print of track.querySelectorAll('.print')) {
+      drawPoster(print.querySelector('canvas'), posters[print.dataset.poster]);
+      await new Promise(requestAnimationFrame); // one per frame, so scrolling stays smooth
+    }
   }, { rootMargin: '100% 0px' }).observe(section);
 
   track.addEventListener('click', ({ target }) => {
@@ -27,10 +30,11 @@ export function initGallery(section) {
     dialog.querySelector('canvas').replaceWith(large);
     dialog.querySelector('h3').textContent = poster.name;
     dialog.querySelectorAll('dd').forEach((fact, i) => { fact.textContent = poster.facts[i]; });
+    dialog.querySelector('.use').dataset.print = poster.name;
     dialog.showModal();
   });
-  // A click beside the sheet closes it too
-  dialog.addEventListener('click', ({ target }) => { if (target === dialog || target.closest('.close')) dialog.close(); });
+  // A click beside the sheet closes it too, and so does ordering it
+  dialog.addEventListener('click', ({ target }) => { if (target === dialog || target.closest('.close, .use')) dialog.close(); });
 }
 
 // The row moves sideways while the page scrolls, and prints lift off the page as they pass the middle
