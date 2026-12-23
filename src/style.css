@@ -326,7 +326,7 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .misprint { text-shadow: calc(var(--off) * -0.3em) calc(var(--off) * 0.12em) var(--tomato), calc(var(--off) * 0.3em) calc(var(--off) * -0.1em) var(--cobalt), 0 calc(var(--off) * 0.16em) var(--marigold); }
 
 /* Each process icon acts out its step. At rest they look finished, so without motion nothing is missing */
-.motion .step :is(.letter, .fold, .swatch, .tick, .roll) { animation: 1.6s ease-in-out both paused; }
+.motion .step :is(.letter, .fold, .swatch, .tick, .roll) { animation-duration: 1.6s; animation-timing-function: ease-in-out; animation-fill-mode: both; animation-play-state: paused; } /* not the short form: without a name, the build turns it into "none" */
 .motion .step.live :is(.letter, .fold, .swatch, .tick, .roll) { animation-play-state: running; }
 .motion .step .letter { animation-name: post; } /* the letter drops in */
 .motion .step .fold { transform-origin: 0 16px; animation-name: seal; } /* and the flap closes over it */
