@@ -45,8 +45,8 @@ const mm = gsap.matchMedia();
 
 mm.add({
   motion: '(prefers-reduced-motion: no-preference)',
-  slide: '(prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 500px)', // smaller screens swipe the prints
-  mouse: '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)',
+  slide: '(min-width: 768px) and (min-height: 500px)', // smaller screens swipe the prints
+  mouse: '(hover: hover) and (pointer: fine)',
   wide: '(min-width: 768px)', // not read below: the columns change here, so a turned phone must set everything up again
 }, ({ conditions }) => {
   if (!conditions.motion) return;
@@ -119,13 +119,14 @@ mm.add({
   const line = document.querySelector('.statement h2');
   const drawInk = createDissolve(document.querySelector('.dissolve'), '#1b1230');
   const ink = { in: 0, out: 0 };
-  const paint = () => {
+  const paint = (part) => ({ progress }) => {
+    ink[part] = progress;
     const p = ink.in - ink.out;
     drawInk(p, ink.out > 0);
     gsap.set([line, '.scraps'], { opacity: gsap.utils.clamp(0, 1, (p - 0.9) * 10) });
   };
-  ScrollTrigger.create({ trigger: '.statement', start: 'top 45%', end: 'top top', onUpdate: (self) => { ink.in = self.progress; paint(); }, onRefresh: (self) => { ink.in = self.progress; paint(); } });
-  ScrollTrigger.create({ trigger: '.statement', start: 'bottom bottom', end: 'bottom 30%', onUpdate: (self) => { ink.out = self.progress; paint(); }, onRefresh: (self) => { ink.out = self.progress; paint(); } });
+  ScrollTrigger.create({ trigger: '.statement', start: 'top 45%', end: 'top top', onUpdate: paint('in'), onRefresh: paint('in') });
+  ScrollTrigger.create({ trigger: '.statement', start: 'bottom bottom', end: 'bottom 30%', onUpdate: paint('out'), onRefresh: paint('out') });
 
   // Statement: words light up one by one
   gsap.from(SplitText.create(line, { type: 'words' }).words, {
@@ -155,14 +156,12 @@ mm.add({
   });
 
   // Process heading: lines rise out of a mask
-  gsap.utils.toArray('.rise').forEach((heading) => {
-    SplitText.create(heading, {
-      type: 'lines', mask: 'lines', autoSplit: true,
-      onSplit: (self) => gsap.from(self.lines, {
-        yPercent: 105, duration: 1, ease: 'power4.out', stagger: 0.1,
-        scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
-      }),
-    });
+  SplitText.create('.rise', {
+    type: 'lines', mask: 'lines', autoSplit: true,
+    onSplit: (self) => gsap.from(self.lines, {
+      yPercent: 105, duration: 1, ease: 'power4.out', stagger: 0.1,
+      scrollTrigger: { trigger: '.rise', start: 'top 88%', once: true },
+    }),
   });
 
   // Recent prints: the row slides sideways
@@ -192,8 +191,8 @@ mm.add({
   fallers.forEach((el) => {
     // Column by column from the left. The upper row waits until the hop below it is over (0.55 s)
     const at = (el.offsetLeft / el.offsetWidth) * 0.04 + (el.offsetTop < floor - 5 ? 0.6 : 0);
-    drop.fromTo(el, { y: () => Math.min(0, button.offsetTop + button.offsetHeight + 24 - el.offsetTop) }, { y: 0, duration: 0.35, ease: 'power2.in', immediateRender: true }, at)
-      .fromTo(el, { scale: 0 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: true }, at)
+    drop.fromTo(el, { y: () => Math.min(0, button.offsetTop + button.offsetHeight + 24 - el.offsetTop) }, { y: 0, duration: 0.35, ease: 'power2.in' }, at)
+      .fromTo(el, { scale: 0 }, { scale: 1, duration: 0.2, ease: 'power2.out' }, at)
       .to(el, { y: -14, duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, at + 0.35);
   });
 
@@ -229,7 +228,7 @@ mm.add({
 // the height past 640px, and that must not restart the animations above
 mm.add({
   motion: '(prefers-reduced-motion: no-preference)',
-  morphs: '(prefers-reduced-motion: no-preference) and (min-height: 640px)', // the open panel needs this much room
+  morphs: '(min-height: 640px)', // the open panel needs this much room
 }, ({ conditions }) => {
   if (!conditions.motion) return;
   return createMenu(document.querySelector('.nav'), document.querySelector('.footer'), conditions.morphs);
