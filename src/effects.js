@@ -2,9 +2,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, MorphSVGPlugin, ScrambleTextPlugin);
+gsap.registerPlugin(ScrollTrigger, SplitText, MorphSVGPlugin);
 
 // Every effect in this file is used once on the page, so no two sections move alike
 
@@ -37,25 +36,26 @@ const MAKE = {
     const roller = Object.assign(document.createElement('b'), { className: 'roller' });
     art.append(roller);
     return gsap.timeline()
-      .fromTo(roller, { opacity: 1, top: '0%' }, { top: '100%', duration: 1.6, ease: 'none' })
-      .fromTo(shapes.slice(0, 2), { '--inked': '0%' }, { '--inked': '100%', duration: 0.8, ease: 'none' }, 0)
-      .fromTo(shapes.slice(2), { '--inked': '0%' }, { '--inked': '100%', duration: 0.8, ease: 'none' }, 0.8)
+      .fromTo(roller, { top: '0%' }, { top: '100%', duration: 1.1, ease: 'none' })
+      .fromTo(roller, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0)
+      .fromTo(shapes.slice(0, 2), { '--inked': '0%' }, { '--inked': '100%', duration: 0.55, ease: 'none' }, 0)
+      .fromTo(shapes.slice(2), { '--inked': '0%' }, { '--inked': '100%', duration: 0.55, ease: 'none' }, 0.55)
       .to(roller, { opacity: 0, duration: 0.2 });
   },
   // Two pages open from the spine
   zines(art, shapes) {
-    const page = (side, turn, origin) => [shapes.filter((_, i) => i % 2 === side), { rotationY: turn, transformOrigin: origin }, { rotationY: 0, duration: 1.3, ease: 'power3.inOut' }];
-    return gsap.timeline().fromTo(...page(0, 88, 'calc(100% + 4px) 50%')).fromTo(...page(1, -88, '-4px 50%'), 0.25);
+    const page = (side, turn, origin) => [shapes.filter((_, i) => i % 2 === side), { rotationY: turn, transformOrigin: origin }, { rotationY: 0, duration: 0.9, ease: 'power3.inOut' }];
+    return gsap.timeline().fromTo(...page(0, 60, 'calc(100% + 4px) 50%')).fromTo(...page(1, -60, '-4px 50%'), 0.15);
   },
   // Four flaps close one after another, clockwise
   packaging(art, shapes) {
-    const flaps = [[0, { rotationX: -100, transformOrigin: '50% 0%' }], [1, { rotationY: -100, transformOrigin: '100% 50%' }], [3, { rotationX: 100, transformOrigin: '50% 100%' }], [2, { rotationY: 100, transformOrigin: '0% 50%' }]];
+    const flaps = [[0, { rotationX: -60, transformOrigin: '50% 0%' }], [1, { rotationY: -60, transformOrigin: '100% 50%' }], [3, { rotationX: 60, transformOrigin: '50% 100%' }], [2, { rotationY: 60, transformOrigin: '0% 50%' }]];
     const timeline = gsap.timeline();
-    flaps.forEach(([i, open], n) => timeline.fromTo(shapes[i], { ...open, opacity: 0 }, { rotationX: 0, rotationY: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, n * 0.35));
+    flaps.forEach(([i, open], n) => timeline.fromTo(shapes[i], open, { rotationX: 0, rotationY: 0, duration: 0.55, ease: 'power3.out' }, n * 0.2));
     return timeline;
   },
 };
-// Plays once on arrival, and again when the mouse enters the card
+// Plays once when half of the picture is on screen, and again when the mouse enters the card
 export function makeProducts(cards, signal) {
   for (const card of cards) {
     const art = card.querySelector('.art');
@@ -63,16 +63,10 @@ export function makeProducts(cards, signal) {
     const shapes = [...art.querySelectorAll('i')];
     if (!shapes.length) continue; // a photo took their place
     const timeline = MAKE[kind](art, shapes).pause(0);
-    ScrollTrigger.create({ trigger: card, start: 'top 40%', once: true, onEnter: () => timeline.play() });
+    ScrollTrigger.create({ trigger: art, start: 'center bottom', once: true, onEnter: () => timeline.play() });
     card.addEventListener('pointerenter', () => timeline.progress() === 1 && timeline.restart(), { signal });
   }
   return () => document.querySelectorAll('.roller').forEach((roller) => roller.remove());
-}
-
-// Scrolling words lean into the speed of the scroll, and straighten when it stops
-export function leanRows(rows, lenis) {
-  const lean = rows.map((row, i) => [gsap.quickTo(row, 'skewX', { duration: 0.5, ease: 'power3.out' }), i ? 1 : -1]);
-  lenis.on('scroll', ({ velocity }) => lean.forEach(([to, side]) => to(gsap.utils.clamp(-18, 18, velocity * 0.45 * side))));
 }
 
 // "Off the press lately": three misprinted ink layers slide into register
@@ -94,32 +88,13 @@ export function unfoldWords(title) {
   });
 }
 
-// "From file to finished": unreadable file data turns into the finished line
-export function decodeTitle(title) {
-  const text = title.textContent;
-  title.ariaLabel = text;
-  gsap.to(title, {
-    duration: 1.8, ease: 'none', scrambleText: { text, chars: '01/<>{}#%&', revealDelay: 0.3, speed: 0.6 },
-    scrollTrigger: { trigger: title, start: 'top 75%', once: true },
-    // Odd characters are wider, so hold the height or the page below would jump
-    onStart: () => { title.style.height = `${title.offsetHeight}px`; },
-    onComplete: () => { title.style.height = ''; },
-  });
-  return () => { title.textContent = text; title.style.height = ''; title.removeAttribute('aria-label'); };
-}
-
-// "Build your print": letters are set one by one, like metal type pushed along a rail
-export function setType(title) {
-  gsap.from(SplitText.create(title, { type: 'words, chars' }).chars, {
-    x: () => innerWidth * 0.6, opacity: 0, duration: 0.9, stagger: 0.045, ease: 'expo.out',
-    scrollTrigger: { trigger: title, start: 'top 85%', once: true },
-  });
-}
-
 // Papers: they lie in one pile and are dealt onto the shelf. In a single column they slide in from the sides instead
 export function dealPapers(list, tiles, onDealt) {
   const piled = list.offsetWidth > tiles[0].offsetWidth * 1.5;
-  const land = (tile) => () => { gsap.set(tile, { clearProps: 'zIndex' }); onDealt(tile); };
+  const land = (tile) => () => {
+    gsap.set(tile, { clearProps: 'zIndex' });
+    ScrollTrigger.create({ trigger: tile, start: 'center bottom', once: true, onEnter: () => onDealt(tile) }); // a lower row waits until it is on screen
+  };
   tiles.forEach((tile, i) => {
     gsap.from(tile, {
       x: piled ? () => (list.offsetWidth - tile.offsetWidth) / 2 - tile.offsetLeft : (i % 2 ? 1 : -1) * innerWidth,

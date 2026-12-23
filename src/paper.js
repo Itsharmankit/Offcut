@@ -46,7 +46,7 @@ out vec4 color;
 
 void main() {
   if (uShadow > 0.5) {
-    color = vec4(0.0, 0.0, 0.0, 0.3 * smoothstep(0.0, 20.0, vLift) * (1.0 - smoothstep(150.0, 600.0, vLift)));
+    color = vec4(0.0, 0.0, 0.0, 0.18 * smoothstep(0.0, 20.0, vLift) * (1.0 - smoothstep(150.0, 600.0, vLift)));
     return;
   }
   vec3 n = normalize(vNormal);
@@ -54,7 +54,7 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   // Flat paper keeps its exact colour; only bent paper is shaded
   float light = dot(n, normalize(vec3(-0.4, 0.5, 1.0))) / 0.8422;
-  color = vec4(base * mix(0.55, 1.0, clamp(light, 0.0, 1.06)), 1.0);
+  color = vec4(base * mix(0.8, 1.0, clamp(light, 0.0, 1.06)), 1.0);
 }`;
 
 export async function initPaper(section) {
@@ -79,6 +79,7 @@ export async function initPaper(section) {
     button.setAttribute('aria-label', `${names[current]} poster. Show the next one`);
     picks.forEach((pick, i) => pick.setAttribute('aria-pressed', i === current));
     facts.forEach((fact, i) => { fact.textContent = posters[current].facts[i]; });
+    section.querySelector('.use').dataset.print = posters[current].name;
   };
   show(0);
   label();
@@ -104,8 +105,8 @@ export async function initPaper(section) {
       onUpdate: () => curl.render(old, state),
       onComplete: () => { peel = null; reset(); },
     })
-      .to(state, { front: 1, duration: 1.1, ease: 'power2.inOut' })
-      .to(state, { fly: 1, duration: 1, ease: 'power1.in' }, 0.5);
+      .to(state, { front: 1, duration: 0.75, ease: 'power2.inOut' })
+      .to(state, { fly: 1, duration: 0.6, ease: 'power2.in' }, 0.25);
   }
 
   // Lift the corner so the next poster shows underneath
@@ -113,7 +114,7 @@ export async function initPaper(section) {
     if (!curl || peel || reduced.matches) return;
     if (open) show((current + 1) % art.length);
     gsap.to(state, {
-      front: open ? 0.2 : 0, duration: 0.6, ease: 'power2.out', overwrite: true,
+      front: open ? 0.3 : 0, duration: 0.6, ease: 'power2.out', overwrite: true,
       onUpdate: draw, onComplete: open ? null : reset,
     });
   }
@@ -176,22 +177,22 @@ function createCurl(canvas, sheet, art) {
       const { width: w, height: h } = box;
       const diagonal = Math.hypot(w, h);
 
-      // Peel from the bottom right corner, across the middle
+      // Peel from the bottom right corner, a little past the middle, so the picture stays in view
       const dir = [-h / diagonal, w / diagonal];
       const half = (Math.abs(dir[0]) * w + Math.abs(dir[1]) * h) / 2;
       shared.uSize.value = [w + 2, h + 2]; // a hair bigger, so the poster below never shows at the edges
       shared.uDir.value = dir;
-      shared.uFront.value = half * (2 * front - 1);
+      shared.uFront.value = half * (1.3 * front - 1);
       shared.uRadius.value = w * (0.09 + 0.1 * front);
       paper.program.uniforms.uMap.value = maps[index];
 
-      // Then the wind takes it off to the left
+      // Then the wind takes it off to the right, away from the text
       pivot.position.set(
-        box.left - stage.left + w / 2 - stage.width / 2 - fly * fly * (stage.width + w),
-        stage.height / 2 - (box.top - stage.top + h / 2) + fly * h * 0.35,
+        box.left - stage.left + w / 2 - stage.width / 2 + fly * (stage.right - box.left + w * 0.6),
+        stage.height / 2 - (box.top - stage.top + h / 2) + fly * h * 0.15,
         fly * 260,
       );
-      pivot.rotation.set(fly * 0.3, fly * 0.5, fly * 0.7);
+      pivot.rotation.set(fly * 0.3, fly * 0.5, fly * -0.35);
       renderer.render({ scene, camera });
     },
   };

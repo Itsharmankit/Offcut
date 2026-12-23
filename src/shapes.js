@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { fitScale } from './shadow.js';
 
 const GAP = 6; // px always left between two shapes
+const MENU = 76; // px from the top of the screen to below the menu
 
 // Every shape owns a slot that grows with the scroll. Slots never overlap, and a shape
 // is scaled down whenever its turned outline would leave its slot, so shapes never touch
@@ -12,7 +13,7 @@ export function scatter(shapes, ahead, signal, paint) {
   const scroll = { p: 0 };
   const states = shapes.map((el) => ({
     el, pop: 0, turn: 0, turns: 0, drift: random(0, 0.6),
-    depth: random(-0.2, 0.14), spinX: random(-160, 160), spinY: random(-160, 160),
+    depth: random(-0.2, 0.14), spinX: random(-70, 70), spinY: random(-70, 70),
   }));
   let size, band, lift;
 
@@ -39,7 +40,9 @@ export function scatter(shapes, ahead, signal, paint) {
       const rx = s.spinX * p, ry = s.spinY * p;
       const x = s.column * size * 0.35 * p, y = -p * (60 + (s.above + s.drift) * band);
       const pose = { x: s.homeX + x, y: s.homeY + y, size, rx, ry, turn: s.turn, depth: s.depth };
-      pose.scale = Math.max(0, Math.min(s.pop * (1 + s.depth * p), fitScale(pose, slotX, slotY)));
+      // Shapes shrink away just below the menu, so they never touch it
+      const room = gsap.utils.clamp(0, 1, (pose.y - size / 2 - scrollY - MENU) / size);
+      pose.scale = Math.max(0, Math.min(s.pop * (1 + s.depth * p), fitScale(pose, slotX, slotY))) * room;
       s.el.style.transform = `translate(${x}px, ${y}px) perspective(1200px) rotateZ(${s.turn}deg) rotateY(${ry}deg) rotateX(${rx}deg) scale(${pose.scale})`;
       // Paper turned away from the light gets a little darker
       s.el.style.setProperty('--shade', 0.2 * (1 - Math.abs(Math.cos((rx * Math.PI) / 180) * Math.cos((ry * Math.PI) / 180))));

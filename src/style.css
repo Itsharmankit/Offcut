@@ -11,6 +11,7 @@ body { background: linear-gradient(#1b12301f 1px, transparent 1px) 0 0 / var(--c
 h1, h2 { font-weight: 750; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
 h2 { font-size: clamp(40px, 7vw, 112px); }
 .rise { line-height: 1.15; } /* room for g, p and y inside the reveal masks */
+p { text-wrap: pretty; } /* fewer single words on a last line */
 h3 { font-size: clamp(24px, 2.2vw, 34px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
 a { color: inherit; }
 .grid-canvas { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -20,7 +21,9 @@ a { color: inherit; }
 main { overflow-x: clip; } /* tilted tiles reach past the screen edge */
 :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
 ul, ol { list-style: none; padding: 0; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.skip:focus { position: fixed; z-index: 12; top: 16px; left: var(--pad); padding: 16px 24px; border-radius: 99px; background: #fff; font-weight: 600; }
 
 /* Colours */
 .paper { background: var(--paper); }
@@ -40,18 +43,21 @@ ul, ol { list-style: none; padding: 0; }
 .tri { clip-path: polygon(0 0, 100% 0, 0 100%); }
 .dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 
-.nav { position: fixed; z-index: 10; top: 16px; inset-inline: 0; margin-inline: auto; width: 556px; display: flex; align-items: center; justify-content: space-between; padding: 6px 24px; border-radius: 99px; background: var(--ink); color: #fff; white-space: nowrap; transition: width 0.9s cubic-bezier(0.76, 0, 0.24, 1); }
+.nav { position: fixed; z-index: 10; top: 16px; inset-inline: 0; margin-inline: auto; width: 556px; display: flex; align-items: center; justify-content: space-between; padding: 4px 24px; border-radius: 99px; background: var(--ink); color: #fff; white-space: nowrap; transition: width 0.9s cubic-bezier(0.76, 0, 0.24, 1); }
 .nav.wide { width: calc(100% - 2 * var(--pad)); }
 .nav.open { right: auto; margin: 0; transition: none; left: calc(50% - 278px); }
 .nav.open > * { visibility: hidden; } /* the panel shows the same links now */
 .nav nav { display: flex; gap: 22px; }
-.nav a { padding: 10px 0; text-decoration: none; font-size: 16px; }
+.nav a { padding: 12px 0; text-decoration: none; font-size: 16px; }
 .nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .nav :focus-visible { outline-color: var(--marigold); }
 .nav .logo { font-weight: 800; font-size: 20px; }
 
 .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 110px var(--pad) 0; overflow: clip; }
-.hero h1 { font-size: clamp(52px, 10.5vw, 176px); }
+.hero h1 { font-size: clamp(52px, min(10.5vw, 18vh), 176px); }
+/* Beside the headline where there is room, below it where there is not */
+.hero-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; }
+.intro { flex: 1 1 270px; max-width: 380px; display: grid; gap: 20px; justify-items: start; }
 .word { display: block; width: max-content; color: #ec4420; /* a darker tomato: 3.2:1 on the paper */ overflow: clip; overflow-clip-margin: 0.05em; padding-bottom: 0.15em; margin-bottom: -0.15em; vertical-align: bottom; }
 .word > span { display: inline-block; }
 .press { margin-inline: calc(var(--pad) * -1); }
@@ -59,7 +65,7 @@ ul, ol { list-style: none; padding: 0; }
 .trim b { width: 8px; height: 8px; background: var(--ink); }
 .trim hr { flex: 1; border: 0; border-top: 2px dashed var(--ink); transform-origin: 0 50%; }
 .trim i { width: 16px; height: 16px; border-radius: 50%; }
-.shapes { display: grid; grid-template-columns: repeat(12, 1fr); }
+.shapes { display: grid; grid-template-columns: repeat(12, 1fr); aspect-ratio: 4; align-content: end; } /* keeps its place free until the shapes are there */
 html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apart */
 .shapes i { aspect-ratio: 1; background-image: linear-gradient(rgb(27 18 48 / var(--shade, 0)) 0 0); }
 .shadows { position: absolute; top: 0; left: 0; pointer-events: none; } /* see shadow.js */
@@ -102,20 +108,20 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .art img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .art.zines.has-photo::before, .art.zines.has-photo::after { display: none; }
 
-/* Recent prints. Without motion the row simply scrolls sideways */
+/* Recent prints. Without .slide-on (main.js) the row simply scrolls sideways */
 .prints { padding: 14vh 0; }
 .prints h2 { padding-inline: var(--pad); }
-.track { position: relative; display: flex; gap: clamp(28px, 4vw, 64px); padding: 48px var(--pad) 60px; overflow-x: auto; }
-.track li { flex: none; } /* or the row squeezes them over each other */
+.track { position: relative; display: flex; gap: clamp(28px, 4vw, 64px); padding: 48px var(--pad) 60px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+.track li { flex: none; scroll-snap-align: start; } /* or the row squeezes them over each other */
 .print { display: grid; grid-template-columns: 1fr auto; row-gap: 18px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .print-art { grid-column: 1 / -1; position: relative; display: block; height: min(56vh, 560px); aspect-ratio: 1000 / 1414; transform: translateY(calc(var(--lift, 0) * -16px)); }
 .print-art::before { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: calc(0.2 + 0.14 * var(--lift, 0)); filter: blur(12px); transform: translate(calc(3px + 9px * var(--lift, 0)), calc(5px + 22px * var(--lift, 0))); }
 .print canvas { position: relative; display: block; width: 100%; height: 100%; background: #fff; }
 .print:hover b { text-decoration: underline; text-underline-offset: 5px; }
-.motion .prints { height: calc(100vh + var(--run, 0px)); padding: 0; }
-.motion .prints .stage { position: sticky; top: 0; height: 100vh; padding-top: 88px; display: flex; flex-direction: column; justify-content: center; overflow: clip; }
-.motion .prints h2 { font-size: min(clamp(40px, 7vw, 112px), 11vh); }
-.motion .track { width: max-content; overflow: visible; padding-block: min(5vh, 48px) 40px; }
+.slide-on .prints { height: calc(100vh + var(--run, 0px)); padding: 0; }
+.slide-on .prints .stage { position: sticky; top: 0; height: 100vh; padding-top: 88px; display: flex; flex-direction: column; justify-content: center; overflow: clip; }
+.slide-on .prints h2 { font-size: min(clamp(40px, 7vw, 112px), 11vh); }
+.slide-on .track { width: max-content; overflow: visible; padding-block: min(5vh, 48px) 40px; }
 .prints dialog { margin: auto; padding: 0; border: 0; max-width: min(94vw, 980px); max-height: 94vh; background: var(--paper); color: inherit; border-radius: 28px; }
 .prints dialog::backdrop { background: #1b1230cc; }
 .print-sheet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 40px; align-items: end; padding: clamp(20px, 3vw, 40px); }
@@ -123,9 +129,16 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .print-sheet h3 { font-size: clamp(34px, 5vw, 64px); margin-bottom: 20px; }
 .close { min-height: 48px; margin-top: 24px; padding: 0 24px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 
+.use { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; }
+.use:hover { text-decoration: underline; text-underline-offset: 5px; }
+.print-sheet .use { margin: 24px 8px 0 0; }
+.print-sheet .close { margin-top: 10px; border: 2px solid var(--ink); background: none; color: var(--ink); }
+.tile .use { align-self: start; min-height: 44px; margin: -8px 0 -14px; padding: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 5px; }
+.tile .use:hover { text-decoration-thickness: 3px; }
+
 .stock { padding: 16vh var(--pad); }
 /* As many columns as fit, three at most */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(260px, 28%)), 1fr)); gap: 16px; margin-top: 56px; perspective: 1000px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(260px, 28%)), 1fr)); gap: 16px; margin-top: 56px; }
 .tile { padding: 28px; border-radius: 20px; display: flex; flex-direction: column; gap: 18px; }
 .tile .facts { margin: auto 0 0; font-size: 15px; }
 .tile .facts div { gap: 10px; padding: 7px 0; }
@@ -133,12 +146,13 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 /* Swatch hole, and a surface for each paper */
 .tile { position: relative; overflow: clip; mask: radial-gradient(circle at calc(100% - 36px) 36px, #0000 11px, #000 12px); }
 .tile > * { position: relative; z-index: 1; }
+.tile :focus-visible { outline-color: currentColor; } /* cobalt would vanish on the cobalt tile */
 .gsm { display: block; margin-top: 6px; font-weight: 600; }
 .tile::after, .sample::after { content: ""; position: absolute; inset: 0; }
 .newsprint::after { background: radial-gradient(circle, #1b123066 28%, #0000 32%) 0 0 / 9px 9px; mask: linear-gradient(215deg, #000, #0000 48%); }
-.uncoated::after { background: radial-gradient(circle at 78% 68%, #1b12302b calc(var(--soak) - 3%), #0000 var(--soak)), repeating-linear-gradient(4deg, #1b12301a 0 1px, #0000 1px 5px), repeating-linear-gradient(94deg, #ffffff26 0 1px, #0000 1px 7px); }
+.uncoated::after { background: radial-gradient(circle at 88% 76%, #1b12302b calc(var(--soak) - 3%), #0000 var(--soak)), repeating-linear-gradient(4deg, #1b12301a 0 1px, #0000 1px 5px), repeating-linear-gradient(94deg, #ffffff26 0 1px, #0000 1px 7px); }
 .recycled::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07 .13' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .19 22 0 0 0 -15.5'/%3E%3C/filter%3E%3Crect width='600' height='450' filter='url(%23f)'/%3E%3C/svg%3E"); opacity: 0.25; }
-.coated::after { background: linear-gradient(115deg, #0000 40%, #ffffff38 47% 53%, #0000 60%) 85% 0 / 300% 100% no-repeat; transition: background-position 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.coated::after { background: linear-gradient(115deg, #0000 40%, #ffffff1f 47% 53%, #0000 60%) 85% 0 / 300% 100% no-repeat; transition: background-position 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .coated:hover::after { background-position: 15% 0; }
 .cotton::after { inset: 12px; border: 1px solid #1b12302e; border-radius: 12px; box-shadow: inset 0 2px 7px #1b123024; }
 .black::after { inset: auto 0 0 auto; width: 15%; aspect-ratio: 1; clip-path: polygon(100% 0, 100% 100%, 0 100%); background: linear-gradient(115deg, #8d86a0, #fff 35%, #8d86a0 55%, #ece6f2 75%, #8d86a0) 0 0 / 220% 100%; }
@@ -146,11 +160,7 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .step.marigold { --on: var(--marigold); }
 .step.tomato { --on: var(--tomato); }
 .step.cobalt { --on: var(--cobalt); }
-.step svg { width: 38%; max-width: 130px; fill: currentColor; overflow: visible; }
-
-.marquee { padding: 6vh 0; overflow: clip; }
-.row { display: flex; align-items: center; gap: 0.3em; width: max-content; font-size: clamp(56px, 10vw, 160px); font-weight: 750; line-height: 1.15; letter-spacing: -0.035em; }
-.row i { width: 0.7em; height: 0.7em; }
+.step svg { width: 55%; max-width: 170px; fill: currentColor; overflow: visible; }
 
 .proof { position: relative; z-index: 1; min-height: 100vh; padding: 14vh var(--pad); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px 6vw; }
 .proof-text { display: grid; gap: 32px; justify-items: start; }
@@ -163,14 +173,14 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .facts div { display: flex; gap: 20px; padding: 9px 0; border-top: 1.5px solid; overflow: clip; }
 .facts dt { width: 5em; }
 .facts dd { margin: 0; font-weight: 600; }
-.sheet { position: relative; padding: 0; border: 0; background: none; cursor: pointer; height: min(72vh, 760px); aspect-ratio: 1000 / 1414; }
+.sheet { position: relative; padding: 0; border: 0; background: none; cursor: pointer; height: min(72vh, 760px, 62vw); aspect-ratio: 1000 / 1414; }
 .sheet canvas { display: block; width: 100%; height: 100%; }
 /* Taller than the section, so a flying sheet is not cut off */
 .curl-box { position: absolute; inset: -15vh 0; pointer-events: none; }
 .curl { display: block; }
 
 .process { padding: 10vh var(--pad); }
-.wheel { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 56px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; }
 .step { padding: 28px; border-radius: 20px; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
 
 /* Build your print */
@@ -184,9 +194,19 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .picks label:hover span { background: #fff; }
 .picks input:checked + span { background: var(--ink); color: #fff; }
 .picks input:focus-visible + span { outline: 3px solid var(--cobalt); outline-offset: 4px; }
-.picker input[type="range"] { display: block; width: min(100%, 460px); height: 32px; accent-color: var(--ink); cursor: pointer; }
-.picker output { font-weight: 600; }
-.table { container-type: inline-size; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 28px; height: min(74vh, 640px); }
+.picker input[type="range"] { display: block; width: min(100%, 460px); height: 44px; accent-color: var(--ink); cursor: pointer; }
+.amount { display: flex; gap: 8px; margin-bottom: 10px; }
+.amount > * { min-width: 48px; height: 48px; padding: 0; border: 2px solid var(--ink); border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 600; text-align: center; }
+.amount button { font-size: 24px; line-height: 1; cursor: pointer; }
+.amount button:hover, .copy:hover { background: #fff; }
+.amount input { width: 104px; appearance: textfield; }
+.amount input::-webkit-inner-spin-button { display: none; }
+#summary { max-width: 32em; }
+#summary dt { flex: none; }
+.send { display: flex; flex-wrap: wrap; gap: 12px; }
+.copy { padding: 18px 30px; border: 2px solid var(--ink); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: 20px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.said { min-height: 1.45em; margin-top: -16px; font-weight: 600; }
+.table { position: sticky; top: calc(50vh - min(37vh, 320px) + 30px); align-self: start; container-type: inline-size; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 28px; height: min(74vh, 640px); }
 /* A print with a margin of bare paper. Ink is see-through, so it takes on the colour of the paper */
 .sample { --stock: #fbf9f4; --edge: #1b123026; --below: 0 0 #0000; position: relative; isolation: isolate; height: calc(var(--size) * min(100%, 137cqw)); aspect-ratio: 1 / 1.414; background: var(--stock); box-shadow: 0 0 0 1px var(--edge), var(--below), 0 2px 4px #1b12301f, 0 22px 40px -8px #1b123047; transition: height 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.3s; }
 .sample[data-sheets="1"] { --below: 3px 3px var(--stock), 3px 3px 0 1px var(--edge); }
@@ -201,27 +221,37 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .sample.cotton::after { inset: 3%; border-radius: 0; }
 .sample.black { --stock: #1b1230; --edge: #ffffff4d; }
 .sample.black canvas { mix-blend-mode: normal; }
+.sample.zine::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 7%; background: linear-gradient(90deg, #1b123040, #1b12300d 70%, #0000); }
+.sample.packaging { background: none; box-shadow: none; }
+.sample.packaging::after { display: none; }
+.sample svg { display: block; height: 100%; fill: var(--stock); stroke: var(--ink); stroke-width: 2; }
+.sample path { vector-effect: non-scaling-stroke; } /* as thick in the small phone preview */
+.sample .fold { fill: none; stroke-dasharray: 6 4; }
+.sample.black .fold { stroke: #fff; }
 .motion .picker .sample::after { animation: none; }
 .table b { font-size: 24px; margin-right: 6px; }
 .millimetres { font-weight: 600; }
+.total { margin-left: 14px; font-weight: 700; }
 
 /* tag.js: says what the mouse can do here */
 .mouse-tag { position: fixed; z-index: 25; top: 0; left: 0; padding: 5px 13px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; pointer-events: none; opacity: 0; scale: 0.6; transition: opacity 0.15s, scale 0.2s; }
 .mouse-tag.on { opacity: 1; scale: 1; }
 
-.cta { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 40px; padding-top: 18vh; text-align: center; overflow: clip; }
+.cta { position: relative; min-height: 80vh; display: flex; flex-direction: column; align-items: center; gap: 40px; padding-top: 12vh; text-align: center; overflow: clip; }
 .cta h2 { padding-inline: var(--pad); }
 .pile { width: 100%; margin-top: auto; display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; }
 .pile i { aspect-ratio: 1; }
 .motion .pile i:not(.gap) { cursor: grab; touch-action: pan-y; user-select: none; }
 .button { position: relative; isolation: isolate; overflow: clip; padding: 20px 36px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 600; line-height: 1.3; text-decoration: none; }
 /* Buttons give a little when pressed */
-:is(.button, .close, .toggle, .picks button, .picks label):active { scale: 0.96; }
+:is(.button, .close, .use, .copy, .amount button, .toggle, .picks button, .picks label):active { scale: 0.96; }
 /* Two sheets of colour slide up behind the label, one after the other */
 .button::before, .button::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50% 50% 0 0; background: var(--tomato); translate: 0 101%; transition: translate 0.5s cubic-bezier(0.6, 0, 0.2, 1), border-radius 0.5s; }
 .button::after { background: var(--cobalt); }
 .button:is(:hover, :focus-visible)::before, .button:is(:hover, :focus-visible)::after { translate: 0 0; border-radius: 0; }
 .button:is(:hover, :focus-visible)::after { transition-delay: 0.12s; }
+.hero .button { background: var(--tomato); color: var(--ink); transition: color 0.3s; } /* ink would melt into the menu as it scrolls past */
+.hero .button:is(:hover, :focus-visible) { color: #fff; }
 /* Each letter rolls up and its copy follows from below */
 .letter { text-shadow: 0 3.4em currentColor; transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 14ms); }
 .button:is(:hover, :focus-visible) .letter { transform: translateY(-3.4em); }
@@ -246,15 +276,15 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .days { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .days span { padding: 0 6px; border-radius: 4px; color: #ffffffb3; }
 .days .today { background: var(--marigold); color: var(--ink); }
-.panel nav a { padding: 7px 0; text-underline-offset: 5px; text-decoration-color: transparent; transition: text-decoration-color 0.2s; }
+.panel nav a { padding: 9px 0; text-underline-offset: 5px; text-decoration-color: transparent; transition: text-decoration-color 0.2s; }
 .panel nav a:hover { text-decoration-color: currentColor; }
 .note { font-size: 15px; }
 .toggle { position: relative; min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
 .toggle:focus-visible { outline-color: #fff; }
 
 /* menu.js adds .morphs: the menu becomes the panel's background, so the panel stays put on screen */
-.morphs .panel { position: fixed; z-index: 11; left: var(--pad); bottom: var(--pad); background: none; visibility: hidden; width: min(100% - 2 * var(--pad), 440px); }
-.morphs .panel.open { visibility: visible; }
+.morphs .panel { position: fixed; z-index: 11; left: var(--pad); bottom: var(--pad); background: none; opacity: 0; pointer-events: none; width: min(100% - 2 * var(--pad), 440px); }
+.morphs .panel.open { opacity: 1; pointer-events: auto; }
 .morphs .toggle { margin-left: auto; }
 
 /* scrollbar.js adds .own-scrollbar */
@@ -267,24 +297,23 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .scrollbar.held i { background: var(--tomato); cursor: grabbing; }
 
 /* main.js adds .motion only when the visitor allows animation */
-.motion .statement { height: 300vh; padding: 0; background: none; }
+.motion .statement { height: 150vh; padding: 0; background: none; }
 .motion .statement .stage { position: sticky; top: 0; height: 100vh; padding: 88px var(--pad) 0; display: grid; grid-template-rows: 1fr auto; align-items: center; }
 .motion .dissolve { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .motion .statement h2 { grid-area: 1 / 1; position: relative; font-size: min(clamp(40px, 7vw, 112px), 12vh); } /* the vh keeps room for the scraps on short windows */
-.motion .statement .shade { position: static; color: var(--ink); }
 
 /* Each paper moves once in its own way when main.js adds .live, and again on hover */
 @property --soak { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 .motion .tile::after { animation-duration: 5s; animation-fill-mode: both; animation-play-state: paused; }
 .motion .tile.live::after { animation-play-state: running; }
 .motion .newsprint::after { animation-name: roll; animation-timing-function: ease-out; } /* dots roll like a press */
-.motion .uncoated::after { animation-name: soak; } /* an ink drop soaks in */
+.motion .uncoated::after { animation-name: soak; } /* an ink drop soaks in, beside the text so it stays readable */
 .motion .recycled::after { animation-name: shuffle; animation-timing-function: step-end; } /* a new sheet each time */
 .motion .coated::after { animation-name: gloss; animation-duration: 5s; transition: none; } /* light slides over */
 .motion .cotton::after { animation-name: press; } /* the plate presses in and lifts */
 .motion .black::after { transform-origin: 100% 100%; animation-name: peel; } /* the foil corner lifts and shines */
 @keyframes roll { to { background-position: -27px 27px; } }
-@keyframes soak { 0% { --soak: 0%; opacity: 1; } 65% { --soak: 75%; opacity: 1; } 90%, 100% { --soak: 80%; opacity: 0.55; } }
+@keyframes soak { 0% { --soak: 0%; opacity: 1; } 65% { --soak: 20%; opacity: 1; } 90%, 100% { --soak: 20%; opacity: 0.55; } }
 @keyframes shuffle { 0% { background-position: 0 0; } 25% { background-position: -170px -90px; } 50% { background-position: -310px -210px; } 75% { background-position: -80px -240px; } }
 @keyframes gloss { 0%, 15% { background-position: 100% 0; } 75%, 100% { background-position: 0 0; } }
 @keyframes press { 0%, 100% { transform: none; box-shadow: inset 0 2px 7px #1b123024; } 50% { transform: scale(0.965); box-shadow: inset 0 5px 16px #1b123052; } }
@@ -297,33 +326,33 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .misprint { text-shadow: calc(var(--off) * -0.3em) calc(var(--off) * 0.12em) var(--tomato), calc(var(--off) * 0.3em) calc(var(--off) * -0.1em) var(--cobalt), 0 calc(var(--off) * 0.16em) var(--marigold); }
 
 /* Each process icon acts out its step. At rest they look finished, so without motion nothing is missing */
-.motion .step :is(.letter, .fold, .swatch, .tick, .roll) { animation: 3s ease-in-out both paused; }
+.motion .step :is(.letter, .fold, .swatch, .tick, .roll) { animation: 1.6s ease-in-out both paused; }
 .motion .step.live :is(.letter, .fold, .swatch, .tick, .roll) { animation-play-state: running; }
 .motion .step .letter { animation-name: post; } /* the letter drops in */
 .motion .step .fold { transform-origin: 0 16px; animation-name: seal; } /* and the flap closes over it */
-.motion .step .swatch { transform-origin: 18px 66px; --shut: -31deg; animation-name: fan; } /* swatches fan open */
-.motion .step .swatch.last { --shut: -61deg; }
+.motion .step .swatch { transform-origin: 18px 66px; --shut: -18deg; animation-name: fan; } /* swatches fan open */
+.motion .step .swatch.last { --shut: -34deg; }
 .motion .step .tick { stroke-dasharray: 1; animation-name: tick; } /* the tick is drawn */
-.motion .step .roll { animation-name: roll-in; } /* the rolled print slides into the tube */
+.motion .step .roll { animation-name: roll-in; } /* the rolled print slides in front of the flat one */
 @keyframes post { 0%, 10% { transform: translateY(-26px); } 45%, 100% { transform: none; } }
 @keyframes seal { 0%, 45% { transform: scaleY(0); } 75%, 100% { transform: none; } }
 @keyframes fan { 0%, 10% { transform: rotate(var(--shut)); } 60%, 100% { transform: none; } }
 @keyframes tick { 0%, 15% { stroke-dashoffset: 1; } 60%, 100% { stroke-dashoffset: 0; } }
 @keyframes roll-in { 0%, 10% { transform: translateX(28px); } 60%, 100% { transform: none; } }
 
-/* main.js adds .wheel-on only on wide and tall enough screens */
-.wheel-on .process { height: 400vh; padding: 0; }
-.wheel-on .process .stage { position: sticky; top: 0; height: 100vh; text-align: center; padding-top: 14vh; }
-.wheel-on .wheel { display: block; position: absolute; left: 50%; top: 38vh; margin: 0; width: 0; height: 0; }
-.wheel-on .step { position: absolute; left: -190px; width: 380px; height: min(46vh, 380px); text-align: left; } /* taller cards would touch at their lower corners */
-
+@media (max-width: 999px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 767px) {
-  .nav { width: 300px; padding: 4px 18px; }
+  .nav { width: 300px; padding: 2px 18px; }
   .nav.open { left: calc(50% - 150px); }
   .nav nav { gap: 12px; }
   .nav nav a:is(:first-child, [href="#process"]) { display: none; }
   .nav a { font-size: 14px; }
+  .hero { gap: 24px; }
+  .hero-top { row-gap: 16px; }
   .shapes, .pile { grid-template-columns: repeat(6, 1fr); }
+  .shapes { aspect-ratio: 1; }
   .pile i:nth-child(-n + 12) { display: none; } /* the top row would float at six columns */
   .footer { flex-direction: column; align-items: start; justify-content: end; padding-bottom: 16px; }
   .morphs .toggle { margin: 0 0 calc(var(--panel) + 14px); }
@@ -341,11 +370,32 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
   .proof { grid-template-columns: 1fr; }
   .sheet { justify-self: center; height: auto; width: min(100%, 45vh); }
   .picker { grid-template-columns: 1fr; }
+  /* The preview becomes a strip at the bottom of the screen while the form is there */
+  .picker form :is(input, a, button) { scroll-margin-bottom: 140px; }
+  .table { z-index: 2; top: auto; bottom: 0; align-self: auto; margin-inline: calc(-1 * var(--pad)); padding: 10px var(--pad); height: 116px; grid-template: 1fr / 84px 1fr; gap: 20px; align-items: center; background: var(--paper); border-top: 2px solid var(--ink); }
+  .sample { height: calc((0.4 + 0.6 * var(--size)) * 88px); }
+  .total { display: block; margin-left: 0; }
+  .table p { justify-self: start; }
   .print-sheet { grid-template-columns: 1fr; }
   .print-sheet canvas { height: auto; max-height: 56vh; }
+  .steps { grid-template-columns: 1fr; }
   .card { grid-template: auto auto auto 1fr / 1fr auto; gap: 14px; }
   .card p, .specs { grid-column: 1 / -1; }
   .specs li { padding: 5px 0; }
   .card p { align-self: start; }
   .art { grid-area: 4 / 1 / 5 / 3; width: 22vh; margin: 0 20px 20px; }
+}
+@media (max-width: 359px) {
+  .wordmark { font-size: 42px; }
+  .clock { width: 104px; }
+  .panel .button { padding-inline: 22px; }
+}
+/* Phones held sideways: the whole card fits below the menu */
+@media (max-height: 599px) {
+  .stack { scroll-margin-top: 84px; }
+  .card { top: 84px; height: calc(100vh - 96px); min-height: 280px; padding-block: 20px; gap: 10px 40px; grid-template-columns: 1fr min(42vh, 40%); }
+  .card h2 { font-size: 48px; }
+  .card p { font-size: 18px; }
+  .specs li { padding: 4px 0; }
+  .cta { gap: 24px; } /* the heading stays below the menu while the pile is on screen */
 }

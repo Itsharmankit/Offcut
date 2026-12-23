@@ -8,7 +8,7 @@ import 'lenis/dist/lenis.css';
 import { initPaper } from './paper.js';
 import { initFooter } from './footer.js';
 import { initClock } from './clock.js';
-import { COLORS, createDissolve, createGrid } from './grid.js';
+import { createDissolve, createGrid } from './grid.js';
 import { createMenu } from './menu.js';
 import { createScrollbar } from './scrollbar.js';
 import { initGallery, slideGallery } from './gallery.js';
@@ -16,7 +16,7 @@ import { initPicker } from './picker.js';
 import { showPhotos } from './photos.js';
 import { createToss } from './toss.js';
 import { createTag } from './tag.js';
-import { dealPapers, decodeTitle, leanRows, makeProducts, morphScraps, registerInk, setType, unfoldWords } from './effects.js';
+import { dealPapers, makeProducts, morphScraps, registerInk, unfoldWords } from './effects.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -45,13 +45,14 @@ const mm = gsap.matchMedia();
 
 mm.add({
   motion: '(prefers-reduced-motion: no-preference)',
-  wheel: '(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 600px)',
+  slide: '(prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 500px)', // smaller screens swipe the prints
   mouse: '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)',
+  wide: '(min-width: 768px)', // not read below: the columns change here, so a turned phone must set everything up again
 }, ({ conditions }) => {
   if (!conditions.motion) return;
   // Layout classes go on first, so ScrollTrigger measures the final layout
   root.classList.add('motion');
-  root.classList.toggle('wheel-on', conditions.wheel);
+  root.classList.toggle('slide-on', conditions.slide);
 
   const lenis = new Lenis({ anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
@@ -62,7 +63,7 @@ mm.add({
   const { signal } = listeners;
 
   // Background grid: follows the mouse, and ripples on every click
-  const grid = createGrid(document.querySelector('.grid-canvas'), signal);
+  createGrid(document.querySelector('.grid-canvas'), signal);
 
   // Opening: the ink curtain breaks into cells. Runs once per page load
   if (root.classList.contains('loading')) {
@@ -75,7 +76,7 @@ mm.add({
     gsap.to(cover, {
       p: 0, duration: 1, delay: 0.15, ease: 'power1.inOut',
       onUpdate: () => draw(cover.p),
-      onComplete: () => { draw.destroy(); curtain.remove(); grid.ripple(innerWidth / 2, innerHeight * 0.6); },
+      onComplete: () => { draw.destroy(); curtain.remove(); },
     });
   }
 
@@ -87,7 +88,6 @@ mm.add({
   lively.forEach((el) => el.addEventListener('pointerenter', () => {
     el.getAnimations({ subtree: true }).forEach((animation) => animation instanceof CSSAnimation && animation.playState === 'finished' && animation.play());
   }, { signal }));
-  const arrive = (el, start, trigger = el) => ScrollTrigger.create({ trigger, start, once: true, onEnter: () => el.classList.add('live') });
 
   // Buttons: split into letters, the hover itself is in the CSS
   gsap.utils.toArray('.button').forEach((button) => {
@@ -102,7 +102,7 @@ mm.add({
   // Hero: shapes pop in, then fan out and spin as you scroll away
   const shapes = gsap.utils.toArray('.shapes i:not(.gap)');
   const shadows = createShadows(document.querySelector('.hero'), shapes);
-  const removeShapes = scatter(shapes, document.querySelectorAll('.hero h1, .trim'), signal, shadows);
+  const removeShapes = scatter(shapes, document.querySelectorAll('.hero-top, .trim'), signal, shadows);
 
   // Hero word: runs through the list once and stops on the first word again
   const word = document.querySelector('.word > span');
@@ -111,28 +111,26 @@ mm.add({
     words.to(word, { yPercent: -120, duration: 0.35, ease: 'power3.in' })
       .call(() => { word.textContent = next; })
       .fromTo(word, { yPercent: 120 }, { yPercent: 0, duration: 0.5, ease: 'power3.out', immediateRender: false })
-      .to({}, { duration: 1.1 });
+      .to({}, { duration: 0.7 });
   }
 
   // Statement: the page turns to ink cell by cell, and back again on the way out
-  // An ink-coloured copy of the text lies under the squares, so it stays readable where they are cut away
+  // It starts late, when most hero shapes are gone. The text and the scraps show only while the ink is almost solid, so no letter is ever cut by a square
   const line = document.querySelector('.statement h2');
-  const shade = line.cloneNode(true);
-  shade.className = 'shade';
-  shade.ariaHidden = 'true';
-  line.parentElement.prepend(shade);
-  const drawInk = createDissolve(document.querySelector('.dissolve'), '#1b1230', [line, document.querySelector('.scraps')]);
+  const drawInk = createDissolve(document.querySelector('.dissolve'), '#1b1230');
   const ink = { in: 0, out: 0 };
-  const paint = () => drawInk(ink.in - ink.out, ink.out > 0);
-  ScrollTrigger.create({ trigger: '.statement', start: 'top 80%', end: 'top top', onUpdate: (self) => { ink.in = self.progress; paint(); }, onRefresh: (self) => { ink.in = self.progress; paint(); } });
+  const paint = () => {
+    const p = ink.in - ink.out;
+    drawInk(p, ink.out > 0);
+    gsap.set([line, '.scraps'], { opacity: gsap.utils.clamp(0, 1, (p - 0.9) * 10) });
+  };
+  ScrollTrigger.create({ trigger: '.statement', start: 'top 45%', end: 'top top', onUpdate: (self) => { ink.in = self.progress; paint(); }, onRefresh: (self) => { ink.in = self.progress; paint(); } });
   ScrollTrigger.create({ trigger: '.statement', start: 'bottom bottom', end: 'bottom 30%', onUpdate: (self) => { ink.out = self.progress; paint(); }, onRefresh: (self) => { ink.out = self.progress; paint(); } });
 
   // Statement: words light up one by one
-  [line, shade].forEach((copy) => {
-    gsap.from(SplitText.create(copy, { type: 'words', aria: copy === line ? 'auto' : 'none' }).words, {
-      opacity: 0.2, stagger: 0.1, ease: 'none',
-      scrollTrigger: { trigger: '.statement', start: 'top top', end: 'bottom bottom', scrub: true },
-    });
+  gsap.from(SplitText.create(line, { type: 'words' }).words, {
+    opacity: 0.45, stagger: 0.1, ease: 'none',
+    scrollTrigger: { trigger: '.statement', start: 'top top', end: 'bottom bottom', scrub: true },
   });
 
   morphScraps(document.querySelector('.statement'));
@@ -151,22 +149,12 @@ mm.add({
   // Card details: the list draws itself line by line
   cards.forEach((card) => {
     gsap.from(card.querySelectorAll('.specs li'), {
-      clipPath: 'inset(0 100% 0 0)', duration: 0.8, stagger: 0.12, ease: 'power3.inOut', clearProps: 'clipPath',
-      scrollTrigger: { trigger: card, start: 'top 45%', once: true },
+      clipPath: 'inset(0 100% 0 0)', duration: 0.5, stagger: 0.08, ease: 'power3.out', clearProps: 'clipPath',
+      scrollTrigger: { trigger: card.querySelector('.specs'), start: 'top 85%', once: true },
     });
   });
 
-  // Marquee: the two rows slide in opposite directions
-  gsap.utils.toArray('.row').forEach((row, i) => {
-    gsap.fromTo(row, { xPercent: i ? -45 : 0 }, {
-      xPercent: i ? 0 : -45, ease: 'none',
-      scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: 0.5 },
-    });
-  });
-
-  leanRows(gsap.utils.toArray('.row'), lenis);
-
-  // "Peel off the top one": lines rise out of a mask
+  // Process heading: lines rise out of a mask
   gsap.utils.toArray('.rise').forEach((heading) => {
     SplitText.create(heading, {
       type: 'lines', mask: 'lines', autoSplit: true,
@@ -178,92 +166,62 @@ mm.add({
   });
 
   // Recent prints: the row slides sideways
-  const removeSlide = slideGallery(document.querySelector('.prints'), lenis, signal);
+  const removeSlide = conditions.slide ? slideGallery(document.querySelector('.prints'), lenis, signal) : null;
 
-  // Paper tiles: dealt from a pile, then they lean towards the mouse
-  dealPapers(document.querySelector('.tiles'), gsap.utils.toArray('.tile'), (tile) => { tile.classList.add('live'); tilt(tile); });
-  function tilt(tile) {
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches || signal.aborted) return;
-    const turnX = gsap.quickTo(tile, 'rotationX', { duration: 0.5, ease: 'power3.out' });
-    const turnY = gsap.quickTo(tile, 'rotationY', { duration: 0.5, ease: 'power3.out' });
-    tile.addEventListener('pointermove', (e) => {
-      const box = tile.getBoundingClientRect();
-      turnX((0.5 - (e.clientY - box.top) / box.height) * 18);
-      turnY(((e.clientX - box.left) / box.width - 0.5) * 18);
-    }, { signal });
-    tile.addEventListener('pointerleave', () => { turnX(0); turnY(0); }, { signal });
-  }
+  // Paper tiles: dealt from a pile
+  dealPapers(document.querySelector('.tiles'), gsap.utils.toArray('.tile'), (tile) => tile.classList.add('live'));
 
-  // Headings: each has its own way in, see effects.js
+  // Two headings with their own way in, see effects.js
   const removeInk = registerInk(document.querySelector('.prints h2'));
   unfoldWords(document.querySelector('.stock h2'));
-  const removeDecode = decodeTitle(document.querySelector('.process h2'));
-  setType(document.querySelector('.picker h2'));
 
-  // Closing heading: letters pop up one by one, then a wave of ink runs through them with the scroll
-  const closing = document.querySelector('.cta h2');
-  const { chars } = SplitText.create(closing, { type: 'words, chars' });
-  gsap.from(chars, {
-    yPercent: 70, rotation: (i) => (i % 2 ? 25 : -25), scale: 0, duration: 0.7, stagger: 0.03, ease: 'back.out(2)',
-    scrollTrigger: { trigger: closing, start: 'top 85%', once: true },
-  });
-  gsap.to(chars, {
-    keyframes: [{ y: '-0.14em', color: (i) => COLORS[i % COLORS.length] }, { y: 0, color: '#1b1230' }], stagger: 0.12, ease: 'none',
-    scrollTrigger: { trigger: closing, start: 'top 65%', end: 'top 20%', scrub: 0.5 },
-  });
+  // Closing heading: stands still, but thrown shapes bounce off its words, see toss.js
+  SplitText.create('.cta h2', { type: 'words' });
 
-  // Process: steps sit on the rim of a big wheel that turns with the scroll
-  if (conditions.wheel) {
-    const angle = 22;
-    const steps = gsap.utils.toArray('.step');
-    arrive(steps[0], 'top 40%', '.process');
-    gsap.set(steps, { rotation: (i) => i * angle, transformOrigin: '50% 1400px' });
-    gsap.fromTo('.wheel', { rotation: 0, transformOrigin: '0 1400px' }, {
-      rotation: -angle * (steps.length - 1), ease: 'none',
-      scrollTrigger: {
-        trigger: '.process', start: 'top top', end: 'bottom bottom', scrub: true,
-        onUpdate: ({ progress }) => {
-          const front = progress * (steps.length - 1);
-          steps.slice(0, Math.round(front) + 1).forEach((el) => el.classList.add('live')); // icons play at the top of the wheel
-          // Cards further round fade out, or their corners would hang into the next section
-          steps.forEach((el, i) => { el.style.opacity = gsap.utils.clamp(0, 1, (1.8 - Math.abs(i - front)) * 2); });
-        },
-      },
-    });
-  } else {
-    gsap.utils.toArray('.step').forEach((el) => arrive(el, 'top 70%'));
-  }
+  // Process: the icons play one after the other, once they are fully on screen
+  gsap.utils.toArray('.step').forEach((el, i) => ScrollTrigger.create({
+    trigger: el.querySelector('svg'), start: 'bottom bottom', once: true, onEnter: () => gsap.delayedCall(conditions.slide ? i * 0.18 : 0, () => el.classList.add('live')),
+  }));
 
-  // Ending: scraps drop onto the pile, and can be thrown around after that
-  const drop = gsap.from('.pile i:not(.gap)', {
-    y: () => -innerHeight - 200, rotation: () => gsap.utils.random(-200, 200), duration: 1.3, ease: 'bounce.out',
-    stagger: { amount: 0.8, from: 'random' },
-    scrollTrigger: { trigger: '.cta', start: 'top 35%', once: true },
+  // Ending: scraps drop from under the button onto the pile, and can be thrown around after that
+  // Each one falls straight down its own column, so they never touch
+  const fallers = gsap.utils.toArray('.pile i:not(.gap)').filter((el) => el.offsetWidth);
+  const button = document.querySelector('.cta .button');
+  const floor = Math.max(...fallers.map((el) => el.offsetTop));
+  const drop = gsap.timeline({ scrollTrigger: { trigger: '.pile', start: 'bottom bottom', once: true, invalidateOnRefresh: true } });
+  fallers.forEach((el) => {
+    // Column by column from the left. The upper row waits until the hop below it is over (0.55 s)
+    const at = (el.offsetLeft / el.offsetWidth) * 0.04 + (el.offsetTop < floor - 5 ? 0.6 : 0);
+    drop.fromTo(el, { y: () => Math.min(0, button.offsetTop + button.offsetHeight + 24 - el.offsetTop) }, { y: 0, duration: 0.35, ease: 'power2.in', immediateRender: true }, at)
+      .fromTo(el, { scale: 0 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: true }, at)
+      .to(el, { y: -14, duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, at + 0.35);
   });
 
   const resetToss = createToss(document.querySelector('.cta'), document.querySelector('.pile'), drop, signal);
 
   document.fonts.ready.then(() => ScrollTrigger.refresh());
+  // The order form grows and shrinks with the product, which moves everything below it
+  const formSize = new ResizeObserver(() => ScrollTrigger.refresh());
+  formSize.observe(document.querySelector('.picker form'));
 
   return () => {
     document.querySelector('.curtain')?.remove(); // resized mid-opening: its animation is gone, so it would stay
     word.textContent = 'posters';
     gsap.ticker.remove(raf);
     lenis.destroy();
+    formSize.disconnect();
     listeners.abort();
     drawInk.destroy();
     removeShapes();
     shadows.destroy();
-    shade.remove();
     removeScrollbar?.();
     removeTag?.();
-    removeSlide();
+    removeSlide?.();
     removeRoller();
     removeInk();
-    removeDecode();
     resetToss();
-    lively.forEach((el) => { el.classList.remove('live'); el.style.opacity = ''; });
-    root.classList.remove('motion', 'wheel-on');
+    lively.forEach((el) => el.classList.remove('live'));
+    root.classList.remove('motion', 'slide-on');
   };
 });
 
