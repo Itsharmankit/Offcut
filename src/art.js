@@ -1,6 +1,6 @@
 export const W = 1000, H = 1414; // drawing size of a poster, A-series ratio
 const FONT = '"Bricolage Grotesque Variable", sans-serif';
-const C = { paper: '#ece6f2', ink: '#1b1230', tomato: '#ff5a36', cobalt: '#2f4bff', marigold: '#ffb800', mint: '#8fd6b4' };
+const C = { paper: '#ece6f2', ink: '#1b1230', tomato: '#f04822', cobalt: '#2f4bff', marigold: '#ffb800', mint: '#8fd6b4' };
 
 const circle = (c, x, y, r, color, from = 0, to = Math.PI * 2) => {
   c.fillStyle = color;

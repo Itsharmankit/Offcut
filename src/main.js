@@ -16,7 +16,7 @@ import { initPicker } from './picker.js';
 import { showPhotos } from './photos.js';
 import { createToss } from './toss.js';
 import { createTag } from './tag.js';
-import { dealPapers, makeProducts, morphScraps, registerInk, unfoldWords } from './effects.js';
+import { makeProducts, morphScraps, registerInk, unfoldWords, unrollPapers } from './effects.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -167,8 +167,8 @@ mm.add({
   // Recent prints: the row slides sideways
   const removeSlide = conditions.slide ? slideGallery(document.querySelector('.prints'), lenis, signal) : null;
 
-  // Paper tiles: dealt from a pile
-  dealPapers(document.querySelector('.tiles'), gsap.utils.toArray('.tile'), (tile) => tile.classList.add('live'));
+  // Paper tiles: rolled open one by one
+  const stopPapers = unrollPapers(gsap.utils.toArray('.tile'), (tile) => tile.classList.add('live'));
 
   // Two headings with their own way in, see effects.js
   const removeInk = registerInk(document.querySelector('.prints h2'));
@@ -218,6 +218,7 @@ mm.add({
     removeSlide?.();
     removeRoller();
     removeInk();
+    stopPapers();
     resetToss();
     lively.forEach((el) => el.classList.remove('live'));
     root.classList.remove('motion', 'slide-on');

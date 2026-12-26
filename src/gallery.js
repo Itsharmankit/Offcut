@@ -2,13 +2,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { posters, loadFont, drawPoster, W, H } from './art.js';
 
-const ORDER = [0, 3, 2, 4, 1, 5, 6, 7]; // so neighbours differ in colour
+const ORDER = [3, 0, 2, 4, 1, 5, 6, 7]; // so neighbours differ in colour
 
 // Recent prints: a row of posters. Clicking one opens it large, with its facts
 export function initGallery(section) {
   const track = section.querySelector('.track');
   const dialog = section.querySelector('dialog');
-  track.innerHTML = ORDER.map((n) => `<li><button type="button" class="print" data-poster="${n}" data-tag="Open"><span class="print-art"><canvas width="500" height="707"></canvas></span><b>${posters[n].name}</b><span>${posters[n].facts[0]}</span></button></li>`).join('');
+  track.innerHTML = ORDER.map((n) => `<li><button type="button" class="print" data-poster="${n}"><span class="print-art"><canvas width="500" height="707"></canvas></span><b>${posters[n].name}</b><span>${posters[n].facts[0]}</span></button></li>`).join('');
 
   // Draw shortly before they are needed
   new IntersectionObserver(async ([entry], observer) => {

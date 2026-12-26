@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 
 export const CELL = 40; // keep equal to --cell in style.css
-export const COLORS = ['#ff5a36', '#2f4bff', '#ffb800', '#8fd6b4'];
+export const COLORS = ['#f04822', '#2f4bff', '#ffb800', '#8fd6b4'];
 
 // Same input, same "random" number, so a cell keeps its colour and timing
 export const hash = (x, y) => {

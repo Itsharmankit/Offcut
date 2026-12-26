@@ -9,7 +9,7 @@ A scroll-driven website for a made-up poster print studio. Paper shapes tumble t
 - **Hero:** paper shapes turn in 3D as you scroll and never touch each other, with a button straight to the order form
 - **Service cards** that stack while you scroll: an ink roller prints the poster, the zine opens and the box folds shut
 - **Recent prints:** a row of posters that slides sideways as you scroll, or with a swipe on a phone; click one for its size, paper and run
-- **Six papers,** dealt from a pile, each with its own animation
+- **Six papers,** rolled open one by one, each with its own animation
 - **Posters that peel,** drawn with a WebGL paper curl
 - **Four steps** from file to finished, each with a small animated icon
 - **Build your print:** choose a poster, zine or packaging, see the price, then email the order or copy it. "Print like this" and "Use this paper" fill in the form. The prices are examples; change them at the top of `src/picker.js`

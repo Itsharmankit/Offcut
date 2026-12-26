@@ -5,22 +5,22 @@ import { posters, loadFont, drawPoster, W, H } from './art.js';
 export const PRODUCTS = {
   Poster: {
     legend: 'Size', setup: 15, ready: '5 working days', file: 'PDF with 3 mm extra on every side, or a rough sketch',
-    sizes: [['A3', '297 × 420 mm', 0.354, 1.2], ['A2', '420 × 594 mm', 0.5, 2.4], ['A1', '594 × 841 mm', 0.707, 4.8], ['A0', '841 × 1189 mm', 1, 9.6]],
+    sizes: [['A3', '297 × 420 mm', 0.68, 1.2], ['A2', '420 × 594 mm', 0.8, 2.4], ['A1', '594 × 841 mm', 0.9, 4.8], ['A0', '841 × 1189 mm', 1, 9.6]],
   },
   Zine: {
     legend: 'Size', setup: 30, ready: '8 working days', file: 'PDF with single pages in order, the cover first',
-    sizes: [['A6', '105 × 148 mm', 0.354, 0.04], ['A5', '148 × 210 mm', 0.5, 0.06], ['A4', '210 × 297 mm', 0.707, 0.1]],
+    sizes: [['A6', '105 × 148 mm', 0.68, 0.04], ['A5', '148 × 210 mm', 0.8, 0.06], ['A4', '210 × 297 mm', 0.9, 0.1]],
   },
   // Made to size, so there is no fixed price
   Packaging: {
     legend: 'Type', ready: '10 working days', file: 'The size of what goes inside, and your artwork as a PDF',
-    sizes: [['Box', 'Cut to your size', 0.8], ['Sleeve', 'Cut to your size', 0.8], ['Label', 'Cut to your size', 0.8]],
+    sizes: [['Box', 'Cut to your size', 0.9], ['Sleeve', 'Cut to your size', 0.9], ['Label', 'Cut to your size', 0.9]],
   },
 };
 const PAPER_COST = { Newsprint: 0.7, Uncoated: 1, Recycled: 1.1, Coated: 1.2, Cotton: 2, 'Black card': 1.8 };
 const PAGES = ['8', '16', '24', '32', '48'];
 const MAX = 500;
-const START = { product: 'Poster', size: 'A2', paper: 'Uncoated', pages: '16', copies: 100, art: 'High tide' };
+const START = { product: 'Poster', size: 'A2', paper: 'Uncoated', pages: '16', copies: 100, art: 'Kite day' };
 
 // Flat templates for the preview: outline, then folds
 const TEMPLATES = {

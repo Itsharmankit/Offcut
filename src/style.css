@@ -1,15 +1,16 @@
 @import "@fontsource-variable/bricolage-grotesque";
 
 :root {
-  --paper: #ece6f2; --ink: #1b1230; --tomato: #ff5a36;
+  --paper: #ece6f2; --ink: #1b1230; --tomato: #f04822; /* 3:1 on the paper, so it works for the big hero word too */
   --cobalt: #2f4bff; --marigold: #ffb800; --mint: #8fd6b4;
   --cell: 40px; /* keep equal to CELL in grid.js */
   --pad: clamp(20px, 4vw, 64px);
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: linear-gradient(#1b12301f 1px, transparent 1px) 0 0 / var(--cell) var(--cell), linear-gradient(90deg, #1b12301f 1px, transparent 1px) 0 0 / var(--cell) var(--cell), var(--paper); color: var(--ink); font: 400 18px/1.45 "Bricolage Grotesque Variable", sans-serif; }
+body { background: var(--paper); color: var(--ink); font: 400 18px/1.45 "Bricolage Grotesque Variable", sans-serif; }
 h1, h2 { font-weight: 750; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
-h2 { font-size: clamp(40px, 7vw, 112px); }
+h2 { font-size: clamp(34px, 4.4vw, 68px); }
+:is(.card, .picker, .cta) h2 { font-size: clamp(42px, 7vw, 112px); } /* only what you can buy, and where you order it */
 .rise { line-height: 1.15; } /* room for g, p and y inside the reveal masks */
 p { text-wrap: pretty; } /* fewer single words on a last line */
 h3 { font-size: clamp(24px, 2.2vw, 34px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
@@ -27,13 +28,20 @@ ul, ol { list-style: none; padding: 0; }
 
 /* Colours */
 .paper { background: var(--paper); }
-.white { background: #fff; }
 .mint { background: var(--mint); }
 .marigold { background: var(--marigold); }
 .tomato { background: var(--tomato); }
 .cobalt { background: var(--cobalt); }
 .ink { background: var(--ink); }
-:is(.card, .tile, .step):is(.cobalt, .ink) { color: #fff; }
+:is(.card, .step).cobalt, .tile.black { color: #fff; }
+
+/* The six papers, the same in the shop and in the order form */
+.newsprint { --stock: #dedacf; }
+.uncoated { --stock: #fbf9f4; }
+.recycled { --stock: #e6dac3; }
+.coated { --stock: #fff; }
+.cotton { --stock: #f7f0e1; }
+.black { --stock: #1b1230; }
 
 /* Paper shapes */
 .circ { border-radius: 50%; }
@@ -54,11 +62,13 @@ ul, ol { list-style: none; padding: 0; }
 .nav .logo { font-weight: 800; font-size: 20px; }
 
 .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 110px var(--pad) 0; overflow: clip; }
+/* The page grid shows on the first screen only, and fades out behind the words */
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#1b12301f 1px, #0000 1px) 0 0 / var(--cell) var(--cell), linear-gradient(90deg, #1b12301f 1px, #0000 1px) 0 0 / var(--cell) var(--cell); mask: linear-gradient(#0000 35%, #000 60% 80%, #0000); }
 .hero h1 { font-size: clamp(52px, min(10.5vw, 18vh), 176px); }
 /* Beside the headline where there is room, below it where there is not */
 .hero-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; }
 .intro { flex: 1 1 270px; max-width: 380px; display: grid; gap: 20px; justify-items: start; }
-.word { display: block; width: max-content; color: #ec4420; /* a darker tomato: 3.2:1 on the paper */ overflow: clip; overflow-clip-margin: 0.05em; padding-bottom: 0.15em; margin-bottom: -0.15em; vertical-align: bottom; }
+.word { display: block; width: max-content; color: var(--tomato); overflow: clip; overflow-clip-margin: 0.05em; padding-bottom: 0.15em; margin-bottom: -0.15em; vertical-align: bottom; }
 .word > span { display: inline-block; }
 .press { margin-inline: calc(var(--pad) * -1); }
 .trim { display: flex; align-items: center; gap: 8px; padding: 0 var(--pad) 14px; font-size: 15px; }
@@ -75,18 +85,37 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 /* See-through scraps in their own row under the sentence */
 .scraps { position: relative; overflow: clip; display: flex; justify-content: space-between; margin: 5vh calc(var(--pad) * -1) 0; padding: 0 var(--pad) 5vh; }
 .scraps svg { width: min((100vw - 2 * var(--pad)) / 8.2, 15vh); aspect-ratio: 1; opacity: 0.38; }
-.statement h2 { max-width: 15em; line-height: 1.08; }
+.statement h2 { max-width: 17em; font-size: min(clamp(38px, 5.4vw, 84px), 11vh); line-height: 1.08; }
 
 .stack { scroll-margin-top: 12vh; padding: 0 var(--pad); perspective: 1200px; }
-.card { position: sticky; top: 12vh; height: 80vh; margin-bottom: 16vh; padding: clamp(24px, 3.5vw, 56px); border-radius: 28px; display: grid; grid-template: auto 1fr auto / 1fr min(54vh, 40%); gap: 20px 40px; transform-origin: 50% 0; overflow: clip; }
-.card h2 { font-size: clamp(48px, 9vw, 150px); }
+.card { position: sticky; top: 12vh; height: 80vh; margin-bottom: 16vh; padding: clamp(24px, 3.5vw, 56px); border-radius: 28px; display: grid; grid-template: auto 1fr auto / 1fr min(62vh, 46%); gap: 20px 40px; transform-origin: 50% 0; overflow: clip; }
 .card p { align-self: end; max-width: 26em; font-size: clamp(18px, 1.6vw, 24px); }
 .count { grid-area: 1 / 2; justify-self: end; font-size: 20px; font-weight: 600; }
 .specs { grid-area: 3 / 1; max-width: 30em; }
 .specs li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1.5px solid; font-weight: 600; }
 .specs li::before { content: ""; width: 9px; height: 9px; background: currentColor; }
-.art { position: relative; margin: 0 20px 20px 0; grid-area: 1 / 2 / 4 / 3; align-self: end; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.art i { aspect-ratio: 1; }
+/* A real product on each card. Sizes inside use cqw, so a picture scales as one piece */
+.art { position: relative; margin: 0 20px 20px 0; grid-area: 1 / 2 / 4 / 3; align-self: end; justify-self: end; width: 100%; container-type: inline-size; perspective: 1100px; }
+.art > canvas { display: block; width: 100%; height: auto; }
+.art.posters { width: min(100%, 37vh); background: #fbf9f4; }
+.art.zines { display: grid; grid-template-columns: 1fr 1fr; align-self: center; }
+.page { aspect-ratio: 1000 / 1414; padding: 4cqw 4cqw 4cqw 5cqw; background: #fbf9f4; color: var(--ink); }
+canvas.page { padding: 0; background: none; }
+.page b { display: block; font-size: 9cqw; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; }
+.page ol { margin-top: 5cqw; padding-left: 1.1em; list-style: decimal; font-size: 4cqw; font-weight: 600; line-height: 1.2; }
+.page li { padding-bottom: 2.4cqw; }
+/* The box: each side is turned to its place, then pushed out. The flaps stand on the edges and --turn folds them in */
+.box { --wide: 58cqw; --deep: 46cqw; position: relative; height: 34cqw; margin: 24cqw 0 16cqw; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg); }
+.box > * { --w: var(--wide); --out: calc(var(--deep) / 2); position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); height: 100%; background: #d9d1e2; transform: rotateY(var(--side)) translateZ(var(--out)); }
+.box canvas { --side: 0deg; height: 100%; object-fit: cover; object-position: 50% 86%; }
+.box :is(b, i:nth-child(2), i:nth-child(5), i:nth-child(6)) { --w: var(--deep); --out: calc(var(--wide) / 2); }
+.box :is(b, i:nth-child(5)) { --side: 90deg; }
+.box :is(i:nth-child(1), i:nth-child(7)) { --side: 180deg; }
+.box :is(i:nth-child(2), i:nth-child(6)) { --side: 270deg; }
+.box i:nth-child(8) { --side: 0deg; }
+.box b { display: grid; align-content: end; padding: 3cqw; background: var(--cobalt); color: #fff; font-size: 7.4cqw; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; }
+.box .flap { --turn: 90; top: auto; bottom: 100%; height: calc(var(--deep) / 2); background: var(--paper); box-shadow: inset 0 0 0 1px #1b123026; transform-origin: 50% 100%; transform: rotateY(var(--side)) translateZ(var(--out)) rotateX(calc(var(--turn) * 1deg)); }
+.box .flap:is(:nth-child(5), :nth-child(6)) { margin-bottom: -1px; } /* the first pair lies just under the second */
 .art::before, .art::after, .sheet::before { content: ""; position: absolute; pointer-events: none; }
 /* Crop marks, one pair in each corner */
 .art.posters::before, .sheet::before {
@@ -96,14 +125,11 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
     var(--m) 20px 100% / 2px 13px, var(--m) 0 calc(100% - 20px) / 13px 2px, var(--m) calc(100% - 20px) 100% / 2px 13px, var(--m) 100% calc(100% - 20px) / 13px 2px;
   background-repeat: no-repeat;
 }
-/* Fold line and two staples */
-.art.zines::before { inset: -20px auto -20px calc(50% - 1px); border-left: 2px dashed #fff; }
-.art.zines::after { inset: 0 auto 0 calc(50% - 3px); width: 6px; background: linear-gradient(#fff 0 0) 0 22% / 6px 34px no-repeat, linear-gradient(#fff 0 0) 0 78% / 6px 34px no-repeat; }
-/* Box template: cut line and glue flap */
-.art.packaging::before { inset: -14px; border: 2px dashed var(--ink); border-radius: 6px; }
-.art.packaging::after { inset: -42px 25% auto; height: 30px; border: 2px dashed var(--ink); border-bottom: 0; border-radius: 14px 14px 0 0; }
+/* Shade in the fold, and two staples */
+.art.zines::before { z-index: 1; inset: 0 47%; background: linear-gradient(90deg, #1b123000, #1b123026 50%, #1b123000); }
+.art.zines::after { z-index: 1; inset: 0 auto 0 calc(50% - 1.5px); width: 3px; background: linear-gradient(var(--ink) 0 0) 0 22% / 3px 26px no-repeat, linear-gradient(var(--ink) 0 0) 0 78% / 3px 26px no-repeat; }
 
-/* A photo from src/photos takes the place of the shapes */
+/* A photo from src/photos takes the place of the drawn product */
 .art.has-photo { display: block; }
 .art img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .art.zines.has-photo::before, .art.zines.has-photo::after { display: none; }
@@ -120,7 +146,6 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .print:hover b { text-decoration: underline; text-underline-offset: 5px; }
 .slide-on .prints { height: calc(100vh + var(--run, 0px)); padding: 0; }
 .slide-on .prints .stage { position: sticky; top: 0; height: 100vh; padding-top: 88px; display: flex; flex-direction: column; justify-content: center; overflow: clip; }
-.slide-on .prints h2 { font-size: min(clamp(40px, 7vw, 112px), 11vh); }
 .slide-on .track { width: max-content; overflow: visible; padding-block: min(5vh, 48px) 40px; }
 .prints dialog { margin: auto; padding: 0; border: 0; max-width: min(94vw, 980px); max-height: 94vh; background: var(--paper); color: inherit; border-radius: 28px; }
 .prints dialog::backdrop { background: #1b1230cc; }
@@ -144,18 +169,19 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .tile .facts div { gap: 10px; padding: 7px 0; }
 .tile p, .step p { max-width: 20em; }
 /* Swatch hole, and a surface for each paper */
-.tile { position: relative; overflow: clip; mask: radial-gradient(circle at calc(100% - 36px) 36px, #0000 11px, #000 12px); }
+.tile { position: relative; overflow: clip; background: var(--stock); box-shadow: inset 0 0 0 1px #1b123026; mask: radial-gradient(circle at calc(100% - 36px) 36px, #0000 var(--hole, 11px), #000 calc(var(--hole, 11px) + 1px)); }
 .tile > * { position: relative; z-index: 1; }
-.tile :focus-visible { outline-color: currentColor; } /* cobalt would vanish on the cobalt tile */
+.tile :focus-visible { outline-color: currentColor; }
 .gsm { display: block; margin-top: 6px; font-weight: 600; }
 .tile::after, .sample::after { content: ""; position: absolute; inset: 0; }
-.newsprint::after { background: radial-gradient(circle, #1b123066 28%, #0000 32%) 0 0 / 9px 9px; mask: linear-gradient(215deg, #000, #0000 48%); }
-.uncoated::after { background: radial-gradient(circle at 88% 76%, #1b12302b calc(var(--soak) - 3%), #0000 var(--soak)), repeating-linear-gradient(4deg, #1b12301a 0 1px, #0000 1px 5px), repeating-linear-gradient(94deg, #ffffff26 0 1px, #0000 1px 7px); }
-.recycled::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07 .13' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .19 22 0 0 0 -15.5'/%3E%3C/filter%3E%3Crect width='600' height='450' filter='url(%23f)'/%3E%3C/svg%3E"); opacity: 0.25; }
-.coated::after { background: linear-gradient(115deg, #0000 40%, #ffffff1f 47% 53%, #0000 60%) 85% 0 / 300% 100% no-repeat; transition: background-position 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.coated:hover::after { background-position: 15% 0; }
+.newsprint::after { background: radial-gradient(circle, #1b123066 var(--dot), #0000 calc(var(--dot) + 0.4px)) 0 0 / 9px 9px; mask: linear-gradient(215deg, #000, #0000 48%); }
+.uncoated::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='480'%3E%3Cpath fill='%232f4bff' fill-opacity='.2' d='M0 8Q12-6 24 8T48 8V472Q36 486 24 472T0 472z'/%3E%3C/svg%3E") 0 calc(100% + 480px) repeat-x, repeating-linear-gradient(4deg, #1b12301a 0 1px, #0000 1px 5px), repeating-linear-gradient(94deg, #ffffff26 0 1px, #0000 1px 7px); }
+.recycled::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='420' fill='%231b1230'%3E%3Cpath d='M30 60h20v20zM150 20l16 8-12 14zM250 96a18 18 0 0 1-18 18V96zM92 150h13v13H92zM300 176l8 18-20-2zM196 214a16 16 0 0 0 16 16v-16zM40 262l20 5-14 14zM136 300h18v-18zM270 306l14 9-9 14-14-9zM210 372a16 16 0 0 1 16 16h-16zM76 380l18-6-3 19z'/%3E%3C/svg%3E") 0 -420px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07 .13' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .19 22 0 0 0 -15.5'/%3E%3C/filter%3E%3Crect width='600' height='450' filter='url(%23f)'/%3E%3C/svg%3E"); opacity: 0.25; }
+.tile.coated::after { background: radial-gradient(circle at calc(100% - var(--x) - 4px) calc(100% - var(--y) - 4px), #fff calc(var(--bead) * 0.25), #0000 calc(var(--bead) * 0.25 + 1px)), radial-gradient(circle at calc(100% - var(--x)) calc(100% - var(--y)), #b4c0ff var(--bead), #0000 calc(var(--bead) + 1px)); }
 .cotton::after { inset: 12px; border: 1px solid #1b12302e; border-radius: 12px; box-shadow: inset 0 2px 7px #1b123024; }
-.black::after { inset: auto 0 0 auto; width: 15%; aspect-ratio: 1; clip-path: polygon(100% 0, 100% 100%, 0 100%); background: linear-gradient(115deg, #8d86a0, #fff 35%, #8d86a0 55%, #ece6f2 75%, #8d86a0) 0 0 / 220% 100%; }
+.tile.cotton::after { border: 2px dashed var(--tomato); box-shadow: none; mask: conic-gradient(#000 var(--sewn), #0000 0 var(--loose), #000 0); }
+.sample.black::after { inset: auto 0 0 auto; width: 15%; aspect-ratio: 1; clip-path: polygon(100% 0, 100% 100%, 0 100%); background: linear-gradient(115deg, #8d86a0, #fff 35%, #8d86a0 55%, #ece6f2 75%, #8d86a0) 0 0 / 220% 100%; }
+.tile.black::after { inset: auto 28px 26px auto; width: 76px; height: 16px; background: linear-gradient(90deg, #fff 16px, #0000 0 20px, #ffffffb3 0 36px, #0000 0 40px, #ffffff73 0 56px, #0000 0 60px, #ffffff33 0); } /* a printer's test strip in white ink */
 .step.mint { --on: var(--mint); }
 .step.marigold { --on: var(--marigold); }
 .step.tomato { --on: var(--tomato); }
@@ -206,20 +232,15 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .send { display: flex; flex-wrap: wrap; gap: 12px; }
 .copy { padding: 18px 30px; border: 2px solid var(--ink); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: 20px; font-weight: 600; line-height: 1.3; cursor: pointer; }
 .said { min-height: 1.45em; margin-top: -16px; font-weight: 600; }
-.table { position: sticky; top: calc(50vh - min(37vh, 320px) + 30px); align-self: start; container-type: inline-size; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 28px; height: min(74vh, 640px); }
+.table { position: sticky; --tall: min(82vh, 780px); top: calc(50vh - var(--tall) / 2 + 30px); align-self: start; container-type: inline-size; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; gap: 28px; height: var(--tall); }
 /* A print with a margin of bare paper. Ink is see-through, so it takes on the colour of the paper */
-.sample { --stock: #fbf9f4; --edge: #1b123026; --below: 0 0 #0000; position: relative; isolation: isolate; height: calc(var(--size) * min(100%, 137cqw)); aspect-ratio: 1 / 1.414; background: var(--stock); box-shadow: 0 0 0 1px var(--edge), var(--below), 0 2px 4px #1b12301f, 0 22px 40px -8px #1b123047; transition: height 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.3s; }
+.sample { --edge: #1b123026; --below: 0 0 #0000; position: relative; isolation: isolate; height: calc(var(--size) * min(100%, 137cqw)); aspect-ratio: 1 / 1.414; background: var(--stock); box-shadow: 0 0 0 1px var(--edge), var(--below), 0 2px 4px #1b12301f, 0 22px 40px -8px #1b123047; transition: height 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.3s; }
 .sample[data-sheets="1"] { --below: 3px 3px var(--stock), 3px 3px 0 1px var(--edge); }
 .sample[data-sheets="2"] { --below: 3px 3px var(--stock), 3px 3px 0 1px var(--edge), 6px 6px var(--stock), 6px 6px 0 1px var(--edge); }
 .sample canvas { position: absolute; inset: 5%; width: 90%; height: 90%; mix-blend-mode: multiply; }
-.sample.newsprint { --stock: #dedacf; }
 .sample.newsprint canvas { filter: saturate(0.72); }
-.sample.uncoated { --soak: 0%; }
-.sample.recycled { --stock: #e6dac3; }
-.sample.coated { --stock: #fff; }
-.sample.cotton { --stock: #f7f0e1; }
 .sample.cotton::after { inset: 3%; border-radius: 0; }
-.sample.black { --stock: #1b1230; --edge: #ffffff4d; }
+.sample.black { --edge: #ffffff4d; }
 .sample.black canvas { mix-blend-mode: normal; }
 .sample.zine::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 7%; background: linear-gradient(90deg, #1b123040, #1b12300d 70%, #0000); }
 .sample.packaging { background: none; box-shadow: none; }
@@ -242,16 +263,16 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .pile { width: 100%; margin-top: auto; display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; }
 .pile i { aspect-ratio: 1; }
 .motion .pile i:not(.gap) { cursor: grab; touch-action: pan-y; user-select: none; }
-.button { position: relative; isolation: isolate; overflow: clip; padding: 20px 36px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 600; line-height: 1.3; text-decoration: none; }
+/* Orange is for ordering. Every other button is dark or an outline */
+.button { position: relative; isolation: isolate; overflow: clip; padding: 20px 36px; border-radius: 99px; background: var(--tomato); color: var(--ink); font-size: 20px; font-weight: 600; line-height: 1.3; text-decoration: none; transition: color 0.3s; }
+.button:is(:hover, :focus-visible) { color: #fff; }
 /* Buttons give a little when pressed */
 :is(.button, .close, .use, .copy, .amount button, .toggle, .picks button, .picks label):active { scale: 0.96; }
 /* Two sheets of colour slide up behind the label, one after the other */
-.button::before, .button::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50% 50% 0 0; background: var(--tomato); translate: 0 101%; transition: translate 0.5s cubic-bezier(0.6, 0, 0.2, 1), border-radius 0.5s; }
+.button::before, .button::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 50% 50% 0 0; background: var(--marigold); translate: 0 101%; transition: translate 0.5s cubic-bezier(0.6, 0, 0.2, 1), border-radius 0.5s; }
 .button::after { background: var(--cobalt); }
 .button:is(:hover, :focus-visible)::before, .button:is(:hover, :focus-visible)::after { translate: 0 0; border-radius: 0; }
 .button:is(:hover, :focus-visible)::after { transition-delay: 0.12s; }
-.hero .button { background: var(--tomato); color: var(--ink); transition: color 0.3s; } /* ink would melt into the menu as it scrolls past */
-.hero .button:is(:hover, :focus-visible) { color: #fff; }
 /* Each letter rolls up and its copy follows from below */
 .letter { text-shadow: 0 3.4em currentColor; transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 14ms); }
 .button:is(:hover, :focus-visible) .letter { transform: translateY(-3.4em); }
@@ -300,30 +321,43 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 .motion .statement { height: 150vh; padding: 0; background: none; }
 .motion .statement .stage { position: sticky; top: 0; height: 100vh; padding: 88px var(--pad) 0; display: grid; grid-template-rows: 1fr auto; align-items: center; }
 .motion .dissolve { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.motion .statement h2 { grid-area: 1 / 1; position: relative; font-size: min(clamp(40px, 7vw, 112px), 12vh); } /* the vh keeps room for the scraps on short windows */
+.motion .statement h2 { grid-area: 1 / 1; position: relative; }
 
-/* Each paper moves once in its own way when main.js adds .live, and again on hover */
-@property --soak { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-.motion .tile::after { animation-duration: 5s; animation-fill-mode: both; animation-play-state: paused; }
+/* effects.js rolls each paper open: --open goes from 0 to 1. The roll sits on the edge and gets thin at the end. It reaches 2px past the cut, or rounding lets text peek out below it */
+.motion .tile { --open: 1; --roll: min(26px, (1 - var(--open)) * 120px); clip-path: inset(0 0 calc((1 - var(--open)) * 100% - var(--roll)) 0); }
+.motion .tile::before { content: ""; position: absolute; z-index: 2; inset: calc(var(--open) * 100%) 0 auto; height: calc(var(--roll) + 2px); background-color: inherit; background-image: linear-gradient(#1b123040, #ffffff73 30%, #ffffff00 55%, #1b123066); }
+
+/* Then each paper moves once in its own way when main.js adds .live, and again on hover. All of them end the way they began, so a replay never jumps */
+@property --dot { syntax: "<length>"; inherits: false; initial-value: 1.8px; }
+@property --x { syntax: "<length>"; inherits: false; initial-value: 72px; }
+@property --y { syntax: "<length>"; inherits: false; initial-value: 32px; }
+@property --bead { syntax: "<length>"; inherits: false; initial-value: -1px; }
+@property --sewn { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --loose { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.motion .tile::after { animation-duration: 2.6s; animation-timing-function: ease-in-out; animation-fill-mode: both; animation-play-state: paused; }
 .motion .tile.live::after { animation-play-state: running; }
-.motion .newsprint::after { animation-name: roll; animation-timing-function: ease-out; } /* dots roll like a press */
-.motion .uncoated::after { animation-name: soak; } /* an ink drop soaks in, beside the text so it stays readable */
-.motion .recycled::after { animation-name: shuffle; animation-timing-function: step-end; } /* a new sheet each time */
-.motion .coated::after { animation-name: gloss; animation-duration: 5s; transition: none; } /* light slides over */
-.motion .cotton::after { animation-name: press; } /* the plate presses in and lifts */
-.motion .black::after { transform-origin: 100% 100%; animation-name: peel; } /* the foil corner lifts and shines */
-@keyframes roll { to { background-position: -27px 27px; } }
-@keyframes soak { 0% { --soak: 0%; opacity: 1; } 65% { --soak: 20%; opacity: 1; } 90%, 100% { --soak: 20%; opacity: 0.55; } }
-@keyframes shuffle { 0% { background-position: 0 0; } 25% { background-position: -170px -90px; } 50% { background-position: -310px -210px; } 75% { background-position: -80px -240px; } }
-@keyframes gloss { 0%, 15% { background-position: 100% 0; } 75%, 100% { background-position: 0 0; } }
-@keyframes press { 0%, 100% { transform: none; box-shadow: inset 0 2px 7px #1b123024; } 50% { transform: scale(0.965); box-shadow: inset 0 5px 16px #1b123052; } }
-@keyframes peel { 0%, 100% { transform: none; background-position: 0 0; } 50% { transform: scale(1.3); background-position: 100% 0; } }
+.motion .newsprint::after { animation-name: swell; } /* the dots take more ink, then less */
+.motion .uncoated::after { animation-name: soak; } /* ink climbs through the sheet and dries */
+.motion .recycled::after { animation-name: scraps; animation-timing-function: linear; } /* bits of old paper fall through */
+.motion .coated::after { animation-name: bead; } /* water stays on top, hops and rolls off */
+.motion .cotton::after { animation-name: sew; } /* a thread goes round the edge */
+.motion .black::after { animation-name: strip; } /* white ink is printed again, block by block */
+@keyframes swell { 25%, 75% { --dot: 3.7px; } 50% { --dot: 2.4px; } }
+@keyframes soak { to { background-position: 0 -480px, 0 0, 0 0; } }
+@keyframes scraps { to { background-position: 40px calc(100% + 420px), 0 0; } }
+@keyframes bead {
+  0% { --bead: -1px; } 18% { --bead: 13px; --x: 72px; --y: 32px; animation-timing-function: ease-out; }
+  32% { --y: 58px; animation-timing-function: ease-in; } 46% { --y: 32px; animation-timing-function: ease-out; }
+  54% { --y: 41px; animation-timing-function: ease-in; } 62% { --x: 72px; --y: 32px; animation-timing-function: ease-in; }
+  99% { --bead: 13px; --x: -20px; --y: 32px; } 100% { --bead: -1px; --x: -20px; }
+}
+@keyframes sew { 0% { --sewn: 0%; --loose: 0%; } 20% { --sewn: 0%; --loose: 25%; } 80% { --sewn: 75%; --loose: 100%; } 100% { --sewn: 100%; --loose: 100%; } }
+@keyframes strip { 0% { clip-path: inset(0); } 30% { clip-path: inset(0 0 0 100%); } 30.01% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0); } }
 
 /* effects.js: how each card picture is made */
-.motion .art { perspective: 900px; }
-.motion .art.posters i { mask: linear-gradient(#000 0 0) 0 0 / 100% var(--inked, 100%) no-repeat; }
+.motion .art.posters canvas { mask: linear-gradient(#000 0 0) 0 0 / 100% var(--inked, 100%) no-repeat; }
 .roller { position: absolute; left: -10px; right: -10px; height: 12px; margin-top: -6px; border-radius: 99px; background: var(--ink); opacity: 0; }
-.misprint { text-shadow: calc(var(--off) * -0.3em) calc(var(--off) * 0.12em) var(--tomato), calc(var(--off) * 0.3em) calc(var(--off) * -0.1em) var(--cobalt), 0 calc(var(--off) * 0.16em) var(--marigold); }
+.misprint { text-shadow: calc(var(--off) * -0.08em) calc(var(--off) * 0.03em) var(--tomato), calc(var(--off) * 0.08em) calc(var(--off) * -0.03em) var(--cobalt); }
 
 /* Each process icon acts out its step. At rest they look finished, so without motion nothing is missing */
 .motion .step :is(.letter, .fold, .swatch, .tick, .roll) { animation-duration: 1.6s; animation-timing-function: ease-in-out; animation-fill-mode: both; animation-play-state: paused; } /* not the short form: without a name, the build turns it into "none" */
@@ -367,8 +401,16 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
   .time .seconds, .time .minutes + em { display: none; }
   .days { justify-content: center; margin-top: 6px; }
   .days span:not(.today) { display: none; }
-  .proof { grid-template-columns: 1fr; }
-  .sheet { justify-self: center; height: auto; width: min(100%, 45vh); }
+  /* The poster sits above its buttons, so a tap shows what it does */
+  .proof { grid-template-columns: 1fr; gap: 24px; min-height: 0; }
+  .proof-text { display: contents; }
+  .sheet { justify-self: center; height: auto; width: min(100% - 40px, 36vh); margin-block: 16px; }
+  .proof :is(.picks, .facts, .use) { order: 1; }
+  .proof .use { justify-self: start; }
+  /* Papers: a row to swipe, like the prints */
+  .stock { padding-block: 12vh; }
+  .tiles { grid: auto / auto-flow min(78vw, 320px); gap: 12px; margin: 32px calc(-1 * var(--pad)) 0; padding-inline: var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+  .tile { scroll-snap-align: start; }
   .picker { grid-template-columns: 1fr; }
   /* The preview becomes a strip at the bottom of the screen while the form is there */
   .picker form :is(input, a, button) { scroll-margin-bottom: 140px; }
@@ -378,14 +420,25 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
   .table p { justify-self: start; }
   .print-sheet { grid-template-columns: 1fr; }
   .print-sheet canvas { height: auto; max-height: 56vh; }
-  .steps { grid-template-columns: 1fr; }
+  /* Steps: icon beside the words */
+  .steps { grid-template-columns: 1fr; gap: 10px; margin-top: 32px; }
+  .step { display: grid; grid-template-columns: 72px 1fr; gap: 4px 20px; min-height: 0; padding: 20px; }
+  .step svg { grid-area: 1 / 1 / 3 / 2; width: 100%; align-self: center; }
+  .step h3 { align-self: end; }
   .card { grid-template: auto auto auto 1fr / 1fr auto; gap: 14px; }
   .card p, .specs { grid-column: 1 / -1; }
   .specs li { padding: 5px 0; }
   .card p { align-self: start; }
-  .art { grid-area: 4 / 1 / 5 / 3; width: 22vh; margin: 0 20px 20px; }
+  .art, .art.zines { grid-area: 4 / 1 / 5 / 3; align-self: center; justify-self: center; width: min(100%, 40vh); margin: 0; }
+  .art.posters { width: min(60%, 20vh); }
+}
+/* Short phones: a smaller product, so it is never cut off by the card */
+@media (max-width: 767px) and (max-height: 700px) {
+  .art, .art.zines { width: 25vh; }
+  .art.posters { width: 13vh; }
 }
 @media (max-width: 359px) {
+  .card h2 { font-size: 36px; }
   .wordmark { font-size: 42px; }
   .clock { width: 104px; }
   .panel .button { padding-inline: 22px; }
@@ -393,8 +446,10 @@ html:not(.motion) .shapes { gap: 6px; } /* with motion, shapes.js keeps them apa
 /* Phones held sideways: the whole card fits below the menu */
 @media (max-height: 599px) {
   .stack { scroll-margin-top: 84px; }
-  .card { top: 84px; height: calc(100vh - 96px); min-height: 280px; padding-block: 20px; gap: 10px 40px; grid-template-columns: 1fr min(42vh, 40%); }
+  .card { top: 84px; height: calc(100vh - 96px); min-height: 280px; padding-block: 20px; gap: 10px 40px; grid-template-columns: 1fr min(68vh, 40%); }
   .card h2 { font-size: 48px; }
+  .art { width: 80%; margin: 0; }
+  .art.posters { width: min(50%, 34vh); }
   .card p { font-size: 18px; }
   .specs li { padding: 4px 0; }
   .cta { gap: 24px; } /* the heading stays below the menu while the pile is on screen */
